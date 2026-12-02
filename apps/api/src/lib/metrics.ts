@@ -2,7 +2,7 @@ import client from "prom-client";
 import type { NextFunction, Request, Response } from "express";
 
 /**
- * Métricas Prometheus (idea dev "29 — Monitoramento de aplicação"): fecha a
+ * Métricas Prometheus (Monitoramento de aplicação): fecha a
  * ponta que `infra/monitoring/prometheus.yml` já esperava desde a v1 do
  * projeto (o scrape target `api:4000` existia, mas o endpoint `/metrics`
  * ainda não tinha sido implementado — pendência registrada em

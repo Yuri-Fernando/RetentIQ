@@ -4,12 +4,12 @@ import { getOverview, getRevenueByCountry } from "../services/metricsService";
 
 export const metricsRouter = Router();
 
-/** Visão geral (idea "1 — Dashboard de métricas SaaS" do repertório dev). */
+/** Visão geral (Dashboard de métricas SaaS). */
 metricsRouter.get("/overview", (_req, res) => {
   res.json(getOverview());
 });
 
-/** Receita por país (idea "9 — Análise de campanhas" / segmentação geográfica). */
+/** Receita por país (Análise de campanhas / segmentação geográfica). */
 metricsRouter.get("/revenue-by-country", (_req, res) => {
   res.json(getRevenueByCountry());
 });
@@ -45,7 +45,7 @@ metricsRouter.get("/top-products", (_req, res) => {
   res.json(rows);
 });
 
-/** Rentabilidade por cliente (idea "15 — Análise de rentabilidade por cliente"). */
+/** Rentabilidade por cliente (Análise de rentabilidade por cliente). */
 metricsRouter.get("/customer-value", (_req, res) => {
   const db = getDb();
   const rows = db

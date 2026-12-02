@@ -2,7 +2,7 @@ import { Queue } from "bullmq";
 import IORedis from "ioredis";
 
 /**
- * Fila assíncrona de e-mails de win-back (idea dev "14 — Sistema de notificações"
+ * Fila assíncrona de e-mails de win-back (Sistema de notificações
  * cruzada com "17 — Sistema de recomendação"): quando um card de Ações de Retenção
  * dispara uma oferta de win-back, o envio real do e-mail não deve bloquear a
  * requisição HTTP — é enfileirado aqui e processado por `winbackWorker.ts`.

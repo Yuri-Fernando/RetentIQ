@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 
-// idea dev #5 "Aplicação PWA offline": manifest + theme-color entram pelo próprio
+// Aplicação PWA offline: manifest + theme-color entram pelo próprio
 // `metadata` do App Router (SSR-safe, sem precisar de client component aqui).
 export const metadata: Metadata = {
   title: "RetentIQ",

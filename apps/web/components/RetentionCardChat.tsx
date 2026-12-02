@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { API_URL, apiFetch } from "../lib/api";
 
-// idea dev #3 "Chat em tempo real": aqui reaproveitada como comentários ao vivo por
+// Chat em tempo real: aqui reaproveitada como comentários ao vivo por
 // card de retenção — o time de CS discute a estratégia de retenção do cliente em
 // tempo real, sem sair do card. Mesmo padrão de WebSocket já usado em
 // app/dashboard/page.tsx (evento churn-alert): useEffect com socket.io-client e

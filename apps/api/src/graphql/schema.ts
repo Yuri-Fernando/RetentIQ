@@ -4,7 +4,7 @@ import { getOverview, getRevenueByCountry } from "../services/metricsService";
 import { getChurnSummary } from "../services/churnService";
 
 /**
- * API GraphQL (idea dev "16 — API GraphQL"): oferece, como alternativa de
+ * API GraphQL: oferece, como alternativa de
  * leitura aos endpoints REST já existentes, os mesmos dados de
  * `GET /api/metrics/overview`, `GET /api/metrics/revenue-by-country` e
  * `GET /api/churn/summary`. Os resolvers reaproveitam as mesmas funções de

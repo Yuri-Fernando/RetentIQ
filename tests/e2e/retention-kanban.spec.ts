@@ -1,6 +1,6 @@
 /**
- * RetentIQ — E2E do módulo de Ações de Retenção (idea "30 — Framework de
- * testes automatizados" do repertório dev, agora cobrindo o Kanban criado no
+ * RetentIQ — E2E do módulo de Ações de Retenção (Framework de
+ * testes automatizados, agora cobrindo o Kanban criado no
  * v2.0.0 do projeto, além do login já coberto em login-e-dashboard.spec.ts).
  *
  * PENDENTE: requer a API rodando com o warehouse populado e credenciais demo

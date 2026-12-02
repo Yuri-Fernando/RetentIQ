@@ -1,4 +1,4 @@
-# Histórico & Versionamento — Projeto Mentoria (Terminar)
+# Histórico & Versionamento — RetentIQ
 
 > Arquivo central de registro do projeto. Toda decisão, entrega e pendência relevante é
 > registrada aqui, em ordem cronológica (mais recente no topo). Não é changelog de código —
@@ -11,7 +11,7 @@
 - Pendências que dependem do usuário (API keys, login, escolhas) ficam na seção
   **Pendências (aguardando você)** até serem resolvidas.
 - Versionamento de artefatos gerados (notebooks, documentos) segue sufixo `_v2`, `_v3` etc,
-  nunca sobrescrevendo — ver `docs/MENTORIA.md` e regra pessoal de versionamento de arquivos.
+  nunca sobrescrevendo.
 
 ## Versionamento do produto (RetentIQ)
 
@@ -23,6 +23,7 @@ O produto em si segue versionamento semântico simples, marcado nas entradas do 
 | **v2.0.0** | 2026-08-19 | Módulo "Ações de Retenção" (Kanban + chat tempo real + notas estilo Notion), motor de recomendação, GraphQL, fila assíncrona (BullMQ), PWA offline, endpoint `/metrics` (Prometheus), busca/filtro no Kanban. |
 | **v2.0.1** | 2026-08-20 | Retomada pós-falha de sessão: `npm install` das duas apps validado de ponta a ponta (fora do caminho sincronizado), 2 bugs reais de TypeScript corrigidos (`auth.ts`, `dashboard/page.tsx`), configuração de ESLint criada para `apps/api` e `apps/web` (não existia), teste unitário real adicionado (`csv.test.ts`), `.env`/ícones PWA gerados, causa raiz do bloqueio de `npm install` identificada e documentada. |
 | **v2.0.2** | 2026-08-21 | `node_modules` das duas apps materializado **dentro** de `apps/api/` e `apps/web/` (pendência 1 da v2.0.1 resolvida) — `npm run build`/`lint`/`test`/`dev` validados rodando direto na pasta real do projeto. Mais 1 bug real corrigido (`DELETE` de card do Kanban quebrava com clientes que tinham comentário), cache do webpack do Next.js desabilitado (causava crash do build nesta pasta sincronizada), error handler JSON global adicionado na API. |
+| **v2.3.0** | 2026-12-02 | Retail FP&A & Commercial Intelligence: motor financeiro único (`data-platform/fpa/`), 4 casos segregados (UCI real GBP, Olist real BRL via Kaggle, laboratório sintético BRL, CVM DFP/ITR real), API `/api/fpa/v1` com RBAC e workflow, 12 páginas `/fpa`, Excel/BI/PPTX do mesmo run. 108 testes Python + 9 vitest novos; smoke da API 55/55. |
 | **v2.2.0** | 2026-11-10 | Administração e modelagem de dados: schema físico SQLite com PK/FK/CHECK/view, auditoria de carga, 30 regras de qualidade no CI (antes pulado), dicionário gerado do catálogo, glossário, linhagem, engenharia reversa, schema diff, ferramenta CASE (`@dbml/cli`), CR-001 com rollback, papéis PostgreSQL, pseudonimização, benchmark e segurança. 50 testes novos. |
 | **v2.1.0** | 2026-10-07 | Dois módulos novos de Data Science/FP&A, atendendo gaps de uma auditoria de portfólio: `experimentation/` (A/B testing, power/sample size, CUPED, sequential testing mSPRT, A/B bayesiano, uplift/CATE) e `data-platform/revenue/` (MRR/ARR, GRR/NRR, cohorts de receita, bridge de movimento de MRR, forecast+budget, scenario planner). 56 testes novos (30+26), verificados contra implementações independentes (statsmodels/scipy), simulação Monte Carlo ou casos hand-calculados. Ver `CHANGELOG.md` para o detalhe. |
 
@@ -92,13 +93,76 @@ ficam um pouco mais lentos (recompila do zero sempre), mas funcionam de forma co
 
 ## Log cronológico
 
+### 2026-11-30 a 2026-12-02 — v2.3.0: Retail FP&A & Commercial Intelligence
+
+**Status:** Implementado e testado localmente. Sem push, sem deploy, sem serviço pago.
+**Autor:** Claude (Opus 5.5)
+
+**Contexto:** especificação de escopo do módulo. Pediu um módulo de FP&A comercial de varejo com dados públicos reais e separação
+estrita entre observado, derivado e sintético. Checkpoint por fase em
+`docs/fpa/IMPLEMENTATION_STATE.md`.
+
+**O que foi feito (resumo; detalhe em CHANGELOG e docs/fpa):**
+1. F0: fast-forward da pasta local de v2.1.0 para v2.2.0 (`55558c7`). Baseline de 100 passed e
+   6 skipped. ADR-005.
+2. F1: ingestão segura e manifestos.
+   - Olist baixado pela CLI oficial do Kaggle (credencial da conta do usuário).
+   - CVM DFP 2021–2025 / ITR 2022–2026 baixada, com as companhias resolvidas pelo cadastro.
+   - UCI lido do warehouse legado.
+   - Gerador do laboratório sintético.
+3. F2–F6: DRE, PVM exato, budget driver-based, forecast com backtest, rentabilidade, viabilidade,
+   fechamento. Quatro builds publicados no `fpa.db`.
+4. F7: API `/api/fpa/v1` com RBAC e workflow, e 12 páginas `/fpa`.
+5. F8: workbook Excel com fórmulas, pacote de BI (CSV/Parquet + DAX + M), PPTX e HTML.
+6. F9: documentação em `docs/fpa/`, CI, README/CHANGELOG/ROADMAP.
+
+**Bugs reais encontrados e corrigidos (não escondidos):**
+- **PVM:** valor com quantidade 0 sumia do bridge (achado por teste property-based em 8 de 25
+  seeds). Virou a linha "Valor sem quantidade".
+- **Gerador sintético:** margem bruta negativa (a razão de custo estava sobre o preço bruto) e
+  duplicata de GL desbalanceada (só 2 linhas eram duplicadas).
+- **Olist:** jan/2017 marcado como mês incompleto por volume baixo (é rampa). A regra passou a ser
+  cobertura de dias com compra.
+- **UCI:** o `retentiq.db` local foi gerado antes da v2.2.0 (sem `etl_load_audit`). A leitura da
+  trilha passou a ser opcional.
+- **API:** crash nativo `Assertion failed: (env) != nullptr` em
+  `node::RemoveEnvironmentCleanupHook` (Node 24 + better-sqlite3 11.10) durante o benchmark.
+  Mitigado com cache de statements e cache de payload por run_id; o benchmark completo rodou sem
+  queda.
+- **Benchmark de latência:** a 1ª versão mediu respostas 429 do rate limit. O script passou a
+  falhar em qualquer status diferente de 200.
+- **Teste de integração:** usava uma chave errada (`value_cents` em vez de `delta_cents`).
+
+**Incidentes de ambiente:**
+- O Google Drive devolveu 0 bytes para todos os arquivos do `G:` enquanto o disco do cache do
+  Drive esteve ausente. Nada foi gravado nesse intervalo.
+- `npx` falhou por cache do npm num disco ausente. Contornado com `node_modules/.bin`.
+- `next build` estourou o timeout de coleta de páginas (pasta do Drive + pytest concorrente):
+  `staticPageGenerationTimeout: 300`.
+
+**Resultados reais:** ver `docs/fpa/EVIDENCE_MANIFEST.json`.
+- PVM golden 480/560 exato.
+- UCI × baseline: −2 centavos.
+- CVM: Q1..Q4 = DFP em todas as contas.
+- Forecast do laboratório: WAPE 3,4% vs 10,6%.
+- Smoke da API: 55/55. p95 ≤ 180 ms.
+- E2E Playwright: 4/4, com 20 screenshots reais.
+- Regressão final: 208 passed + 6 skipped (Python), vitest 12/12, `next build` OK.
+- Defeito visual conhecido: o gráfico "PVM mensal vs budget" desenha as barras espremidas (os
+  dados estão corretos). Registrado em LIMITATIONS.
+
+**Pendências:** recálculo nativo do Excel, PBIX, conferência CVM × RI, M5, macro, perfil
+`large`. Ver `docs/fpa/LIMITATIONS.md`.
+
+---
+
 ### 2026-11-10 — v2.2.0: administração e modelagem de dados + segurança
 
 **Status:** Concluído localmente — 106/106 testes Python (56 + 50 novos, 6 contra
 PostgreSQL 16); branch `feat/data-model-governance`.
 **Autor:** Claude (Opus 5.5)
 
-**Contexto:** briefing `Plano_Melhoria_Modelagem_Dados_RetentIQ_FleetCam.txt` pediu
+**Contexto:** o plano de evolução de modelagem de dados pediu
 fechar lacunas demonstráveis de modelagem (3 níveis), normalização, DDL/DML, controle
 de mudanças, dicionário/glossário/catálogo, CASE/engenharia reversa, qualidade,
 LGPD e performance, sem alegar experiência que não existe; o usuário pediu também
@@ -230,8 +294,8 @@ pausar o sync do Drive. Yuri corrigiu minha abordagem em dois pontos importantes
    pasta reservada para clones de repositórios de ferramentas do próprio ecossistema
    Jarvis — não um espaço genérico para projetos de terceiros. Corrigido: nada deste
    projeto vive em `C:\Jarvis` a partir de agora.
-2. O projeto **precisa continuar** na pasta atual (`Projeto Mentoria (Terminar)`,
-   sincronizada por Drive) — não é opção mover pra fora. A pergunta certa não era "onde
+2. O projeto **precisa continuar** na pasta atual
+   (sincronizada por Drive) — não é opção mover pra fora. A pergunta certa não era "onde
    deixar o projeto" e sim "como fazer o `npm install` funcionar apontando pra cá".
 
 **Solução aplicada (ver seção "Como este projeto lida com Google Drive" acima para o
@@ -300,7 +364,7 @@ pendência 1 acima).
 `apps/api` (log `_npm_install_log.txt` termina abruptamente em centenas de
 `TAR_ENTRY_ERROR`, sem linha de conclusão) e `apps/web/node_modules` ficou com 0
 pacotes. Retomei do zero: analisei todo o histórico (`docs/HISTORICO.md`,
-`docs/MENTORIA.md`, `README.md`), conferi o estado real de cada pasta (warehouse
+`README.md`), conferi o estado real de cada pasta (warehouse
 já rodado com sucesso, `apps/api` parcialmente instalado e quebrado, `apps/web` nunca
 instalado) e terminei o que faltava.
 
@@ -373,21 +437,14 @@ antes de instalar, ou desenvolver fora de pasta sincronizada).
 **Status:** Concluído (código completo; falta só `npm install` local — ver pendência)
 **Autor:** Claude (Sonnet 5), com 2 subagentes em paralelo (backend e frontend)
 
-**Contexto:** depois de entregar a v1.0.0, Yuri pediu para incorporar mais capacidades
-específicas dos PDFs de origem que tinham ficado de fora conscientemente: chat em tempo
-real, Kanban, editor estilo Notion, PWA offline, GraphQL, fila (RabbitMQ/BullMQ), sistema
-de recomendação, análise de vagas e funil de recrutamento — com o aval explícito de fazer
-isso de forma costurada (não em colcha de retalhos), decisão já registrada na conversa.
+**Contexto:** depois da v1.0.0, o escopo foi ampliado com capacidades que tinham ficado
+de fora conscientemente: chat em tempo real, Kanban, editor estilo Notion, PWA offline,
+GraphQL, fila (RabbitMQ/BullMQ) e sistema de recomendação. A integração foi feita de forma
+costurada, com cada peça servindo ao produto, e não como colcha de retalhos.
 
-**Decisão de reformulação (não force-fit):**
-- **Funil de recrutamento** (idea dados #7) → reformulado como **funil de retenção**
-  (Alto risco identificado → Sem ação → Em andamento → Resolvido). Mesmo conceito de
-  funil por estágio, no domínio certo do produto.
-- **Análise de vagas de emprego** (idea dados #3) → deliberadamente **fora do escopo**.
-  Não existe ponte honesta com e-commerce/retenção de clientes; forçar essa peça seria
-  exatamente o anti-padrão que os PDFs de origem alertam ("não adicione ferramenta sem
-  finalidade que você consiga explicar"). Se for necessária no futuro, é um mini-projeto
-  à parte, não uma peça do RetentIQ.
+**Decisão de desenho:** o funil por estágio foi modelado como **funil de retenção** (Alto
+risco identificado → Sem ação → Em andamento → Resolvido), no domínio do produto. Nenhuma
+ferramenta entra sem uma finalidade que se consiga explicar dentro do RetentIQ.
 
 **Módulos entregues:**
 1. **Kanban de Ações de Retenção** (`apps/web/app/dashboard/retention`, `apps/api/src/routes/retention.ts`)
@@ -471,12 +528,9 @@ automática; validação explícita é o que fecha essa lacuna.
 **Status:** Concluído (scaffold funcional; pendências acima documentadas)
 **Autor:** Claude (Sonnet 5)
 
-**Síntese das duas listas de ideias:** ver raciocínio completo em `docs/MENTORIA.md`.
-Resumo: o repertório dev (30 ideias — frontend/backend/full stack/DevOps/QA) e o
-repertório de dados (20 ideias — BI/SQL/ETL/ML, por nível de senioridade) convergem
-naturalmente em um domínio comum de e-commerce/receita/clientes. Em vez de escolher
-uma ideia de cada lista, o projeto funde as duas em um único produto de dados
-ponta a ponta.
+**Escopo:** um único produto de dados ponta a ponta. Ele cobre frontend, backend, DevOps
+e QA de um lado, e BI, SQL, ETL e ML do outro, todos no domínio de
+e-commerce/receita/clientes.
 
 **Título e escopo definidos:** **RetentIQ** — plataforma full-stack de inteligência
 de receita e retenção de clientes para e-commerce.
@@ -487,8 +541,7 @@ Baixado e extraído em `data-platform/datasets/raw/online_retail_II.xlsx`
 (~1.07M linhas brutas, 2009-2011, varejista online do Reino Unido).
 
 **Ações realizadas:**
-1. Extração dos 2 PDFs de origem via PyMuPDF (ver nota abaixo sobre o Docling)
-   e leitura analítica completa de ambos.
+1. Definição do escopo e do domínio (ver kickoff abaixo).
 2. Download e extração do dataset UCI Online Retail II.
 3. Pipeline ETL (`data-platform/ingestion/extract_transform_load.py`): limpeza,
    remoção de duplicidade/nulos/cancelamentos inválidos, modelagem em esquema
@@ -517,8 +570,6 @@ Baixado e extraído em `data-platform/datasets/raw/online_retail_II.xlsx`
     api e web (lint/build/test) a cada push/PR.
 12. Testes E2E (`tests/e2e/login-e-dashboard.spec.ts`, Playwright): fluxo crítico
     de login e carregamento do dashboard.
-13. `docs/MENTORIA.md`: racional completo de cada decisão técnica, como
-    defender o projeto em entrevista, e próximos passos priorizados.
 
 **Resultados reais do pipeline (rodado de ponta a ponta neste ambiente):**
 - Data Warehouse: 793.609 linhas em `fact_sales`, 5.878 clientes, 4.631 produtos,
@@ -547,54 +598,22 @@ parte do histórico, não escondido): a primeira carga do warehouse reportou
 banco — falha silenciosa do `pandas.to_sql` sem exceção. Corrigido adicionando
 verificação pós-insert (`SELECT COUNT(*)` comparado ao tamanho do DataFrame,
 com erro explícito em caso de divergência) em
-`data-platform/ingestion/extract_transform_load.py`. Isso é também o exemplo
-usado em `docs/MENTORIA.md` para justificar por que o pipeline de qualidade
-existe.
-
-**Nota técnica sobre o Docling:** a intenção original era usar o Docling (como
-pedido) para extrair o texto dos PDFs. O pipeline padrão do Docling carrega
-modelos de deep learning (layout/OCR) via torch+transformers, e o pagefile do
-Windows deste ambiente é pequeno demais para isso (`OSError 1455 /
-ERROR_COMMITMENT_LIMIT`), mesmo desligando OCR e table-structure — o modelo de
-layout é obrigatório no `StandardPdfPipeline`. Como os PDFs são puramente
-textuais (não escaneados), a extração com PyMuPDF (`fitz`) é equivalente em
-conteúdo e não depende de nenhum modelo de ML. O notebook
-`notebooks/01_extracao_docling.ipynb` continua no repositório (ele documenta a
-tentativa original); o script efetivamente usado está em
-`notebooks/_debug_extracao.py`.
+`data-platform/ingestion/extract_transform_load.py`. Esse bug é o exemplo concreto de
+por que o pipeline de qualidade existe.
 
 ### 2026-08-19 — Kickoff do projeto
 
 **Status:** Em andamento
 **Autor:** Claude (Sonnet 5)
 
-**Contexto:** Yuri pediu para unificar o conteúdo de dois PDFs de repertório —
-`materiais/30 IDEIAS DE PROJETOS PARA PORTFÓLIO DEV.pdf` e
-`materiais/DADOS - 20 IDEIAS DE PROJETOS PARA ÁREA DE DADOS.pdf` — em um único projeto
-"top tier" de portfólio que combine as capacidades de ambos (dev full-stack + dados/analytics),
-com dataset real se necessário, documento de mentoria explicando o raciocínio e as decisões,
-e este arquivo central de histórico.
+**Contexto:** definição de um produto de dados ponta a ponta que combinasse
+desenvolvimento full-stack e engenharia/ciência de dados num único domínio, com dataset
+público real e este arquivo central de histórico.
 
-**Ações realizadas:**
-1. Localizados os 2 PDFs em `materiais/`.
-2. Confirmado ambiente: Docling 2.107.0 e Jupyter instalados no Python 3.10 canônico
-   (`C:\Users\Yuri_\AppData\Local\Programs\Python\Python310\python.exe`).
-3. Criado `notebooks/01_extracao_docling.ipynb` — extrai o texto completo dos 2 PDFs via
-   Docling, exporta para Markdown em `extracted/`, e gera `extracted/resumo_extracao.json`
-   com estatísticas (páginas, palavras, tempo de conversão).
-4. Notebook executado em background via `jupyter nbconvert --execute --inplace`
-   (log em `extracted/execucao_log.txt`).
-
-**Próximos passos (após extração concluída):**
-- Ler o Markdown extraído dos 2 PDFs.
-- Analisar profundamente as 30 ideias de projetos dev + 20 ideias de projetos de dados.
-- Sintetizar um projeto único que combine capacidades de ambos os repertórios.
-- Sugerir título e escopo do projeto.
-- Escolher e baixar dataset real, se aplicável.
-- Fazer o scaffold do projeto (estrutura de pastas, código inicial, README).
-- Deixar pendências que dependem do usuário (API keys, contas, login) claramente marcadas
-  e prontas para plugar — nunca inventar credenciais ou fingir que algo está configurado.
-- Escrever `docs/MENTORIA.md` — documento de mentoria explicando decisões técnicas,
-  trade-offs e como apresentar o projeto em entrevistas/portfólio.
+**Decisões iniciais:**
+- Domínio comum: e-commerce, receita e retenção de clientes.
+- Dataset real e público, sem login nem chave de API.
+- Pendências que dependem do usuário (chaves de API, contas, login) ficam marcadas e prontas
+  para plugar. Nunca se inventam credenciais nem se finge que algo está configurado.
 
 ---

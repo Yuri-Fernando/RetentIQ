@@ -6,7 +6,7 @@ export const churnRouter = Router();
 
 const CSV_ENV = process.env.CHURN_SCORES_CSV_PATH ?? "../../data-platform/warehouse/churn_scores.csv";
 
-/** Lista de clientes com score de risco de churn (idea "6/11" do repertório de dados). */
+/** Lista de clientes com score de risco de churn. */
 churnRouter.get("/scores", (req, res) => {
   const segment = req.query.segment as string | undefined; // Alto | Médio | Baixo
   const limit = Number(req.query.limit ?? 100);

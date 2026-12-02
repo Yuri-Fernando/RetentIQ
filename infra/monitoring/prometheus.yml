@@ -1,5 +1,5 @@
-# RetentIQ — configuração básica do Prometheus (idea "29 — Monitoramento de
-# aplicação" do repertório dev). Assume que a API expõe métricas em /metrics
+# RetentIQ — configuração básica do Prometheus (Monitoramento de
+# aplicação). Assume que a API expõe métricas em /metrics
 # (PENDENTE: adicionar middleware prom-client em apps/api antes de usar em
 # produção — ver docs/HISTORICO.md).
 

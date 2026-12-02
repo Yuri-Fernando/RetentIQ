@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-// idea dev #4 "Editor visual estilo Notion": aqui reimplementado como um editor de
+// Editor visual estilo Notion: aqui reimplementado como um editor de
 // blocos minimalista e 100% React/Tailwind (sem lib externa — nada de tiptap/slate),
 // suficiente pra anotações estruturadas dentro de um card do kanban de retenção.
 // Cada bloco é independente (texto solto, título ou item de checklist) e o componente

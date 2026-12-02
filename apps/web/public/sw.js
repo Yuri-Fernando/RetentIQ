@@ -1,4 +1,4 @@
-// idea dev #5 "Aplicação PWA offline" — service worker simples, cache-first, das
+// Aplicação PWA offline — service worker simples, cache-first, das
 // rotas estáticas principais (login e shell do dashboard). Implementação manual (sem
 // next-pwa/workbox) para não adicionar dependência nova num ambiente de instalação
 // já problemático — ver docs/HISTORICO.md.

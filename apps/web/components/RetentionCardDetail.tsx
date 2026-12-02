@@ -6,9 +6,9 @@ import { API_URL, apiFetch } from "../lib/api";
 import { NotionEditor, type Block } from "./NotionEditor";
 import { RetentionCardChat } from "./RetentionCardChat";
 
-// Painel lateral de detalhe de um card do kanban de retenção. Reúne três ideias do
-// PDF de origem num único lugar: recomendação de win-back (ML), notas estilo Notion
-// (idea dev #4) e chat em tempo real (idea dev #3) — tudo escopado à ação selecionada.
+// Painel lateral de detalhe de um card do kanban de retenção. Reúne três capacidades num
+// único lugar: recomendação de win-back (ML), notas estilo Notion
+// e chat em tempo real — tudo escopado à ação selecionada.
 
 export interface RetentionAction {
   id: number;

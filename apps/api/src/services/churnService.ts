@@ -2,7 +2,7 @@ import { readCsv } from "../lib/csv";
 
 /**
  * Lógica de `routes/churn.ts` extraída em função pura para reaproveitar em
- * GraphQL (idea dev "16 — API GraphQL") sem duplicar a leitura do CSV.
+ * GraphQL sem duplicar a leitura do CSV.
  */
 
 const CSV_ENV = process.env.CHURN_SCORES_CSV_PATH ?? "../../data-platform/warehouse/churn_scores.csv";

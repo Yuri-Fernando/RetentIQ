@@ -6,7 +6,7 @@ import path from "node:path";
  * Banco de estado da aplicação — GRAVÁVEL, separado do Data Warehouse read-only
  * de `lib/db.ts` (aquele é gerado pelo pipeline Python e nunca deve ser escrito
  * pela API). Aqui vivem os dados que a própria API cria: os cards do Kanban de
- * "Ações de Retenção" (idea dev "8 — Kanban estilo Trello") e os comentários do
+ * "Ações de Retenção" (Kanban estilo Trello) e os comentários do
  * chat em tempo real de cada card.
  *
  * Arquivo: apps/api/data/app_state.db (fora do warehouse, git-ignored — ver
