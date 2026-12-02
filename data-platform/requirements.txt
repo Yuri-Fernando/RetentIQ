@@ -11,6 +11,9 @@ PyYAML>=6.0
 # Retail FP&A (v2.3.0): workbook Excel com fórmulas, pacote executivo PPTX, downloads de fontes públicas
 xlsxwriter>=3.1
 python-pptx>=1.0
+# 13.0.0: corrige as vulnerabilidades da 12.3.0 (PYSEC-2026-4326..4363 e outras), puxada pelo
+# python-pptx e apontada pelo pip-audit no CI em 2026-12-02
+pillow>=13.0.0
 requests>=2.32
 # (opcional, só para `fpa fetch --source olist`: CLI oficial do Kaggle — `pip install kaggle`)
 
