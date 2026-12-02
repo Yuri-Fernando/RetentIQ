@@ -148,15 +148,19 @@ def test_exports_workbook_bi_and_pack_from_same_run(built, tmp_path):
     dados que alimentam as fórmulas — o recálculo NATIVO depende de Excel/LibreOffice)."""
     import pandas as pd
     from openpyxl import load_workbook
-    from pptx import Presentation
     from fpa import reporting
 
+    try:  # python-pptx é opcional (requirements-optional.txt)
+        from pptx import Presentation
+    except ImportError:
+        Presentation = None
     db = built[0]
     man = reporting.export_all(db, tmp_path)
     run_id = built[1]["run_id"]
     assert man["run_id"] == run_id
     names = {f["path"] for f in man["files"]}
-    assert f"fpa_workbook_{run_id}.xlsx" in names and f"management_pack_{run_id}.pptx" in names
+    assert f"fpa_workbook_{run_id}.xlsx" in names and f"monthly_report_{run_id}.html" in names
+    assert (f"management_pack_{run_id}.pptx" in names) == (Presentation is not None)
     assert "bi/measures.dax" in names and "bi/fact_pnl.parquet" in names and "budget_import_template.xlsx" in names
     wb = load_workbook(tmp_path / f"fpa_workbook_{run_id}.xlsx")  # fórmulas (sem cache de valores)
     expected_sheets = {"Readme", "Data", "P&L", "Actual", "Budget", "Forecast", "Inputs", "Variance", "PVM",
@@ -179,9 +183,12 @@ def test_exports_workbook_bi_and_pack_from_same_run(built, tmp_path):
         checked += 1
     assert checked >= 20
     assert wb["Campaigns"]["B17"].value.startswith("=") and isinstance(wb["Campaigns"]["C17"].value, float)
-    texts = " ".join(sh.text_frame.text for s in Presentation(tmp_path / f"management_pack_{run_id}.pptx").slides
-                     for sh in s.shapes if sh.has_text_frame)
-    assert run_id in texts and "SINTÉTICOS" in texts
+    html_text = (tmp_path / f"monthly_report_{run_id}.html").read_text(encoding="utf-8")
+    assert run_id in html_text and "DADOS SINTÉTICOS" in html_text
+    if Presentation is not None:
+        texts = " ".join(sh.text_frame.text for s in Presentation(tmp_path / f"management_pack_{run_id}.pptx").slides
+                         for sh in s.shapes if sh.has_text_frame)
+        assert run_id in texts and "SINTÉTICOS" in texts
 
 
 def test_import_assumptions_job_preview_and_errors(built, tmp_path):

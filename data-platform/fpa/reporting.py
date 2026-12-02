@@ -424,13 +424,15 @@ def _fmt_mi(c):
 
 
 def build_pack(con, out: Path) -> List[Path]:
-    from pptx import Presentation
-    from pptx.chart.data import CategoryChartData
-    from pptx.enum.chart import XL_CHART_TYPE
-    from pptx.util import Inches, Pt
-
     s = _snaps(con, LAB, ["meta", "overview", "variance", "closing", "alerts", "forecast"])
     run_id = s["meta"]["run_id"]
+    try:  # python-pptx é opcional (requirements-optional.txt): sem ele, gera só o HTML
+        from pptx import Presentation
+        from pptx.chart.data import CategoryChartData
+        from pptx.enum.chart import XL_CHART_TYPE
+        from pptx.util import Inches, Pt
+    except ImportError:
+        return [_monthly_html(s, out)]
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.33), Inches(7.5)
 
@@ -492,8 +494,12 @@ def build_pack(con, out: Path) -> List[Path]:
         p.runs[0].font.size = Pt(14)
     pp = out / f"management_pack_{run_id}.pptx"
     prs.save(str(pp))
+    return [pp, _monthly_html(s, out)]
 
-    # HTML mensal (mesmos números)
+
+def _monthly_html(s: Dict[str, object], out: Path) -> Path:
+    """Relatório mensal em HTML (mesmos números do PPTX; não depende de biblioteca opcional)."""
+    run_id = s["meta"]["run_id"]
     k = {x["code"]: x for x in s["overview"]["kpis"]}
     trs = "".join(f"<tr><td>{html.escape(x['name'])}</td><td>{_fmt_mi(x['actual_ytd'])}</td><td>{_fmt_mi(x['budget_ytd'])}</td>"
                   f"<td>{_fmt_mi(x['outlook_fy'])}</td><td>{_fmt_mi(x['budget_fy'])}</td></tr>" for x in s["overview"]["kpis"])
@@ -513,7 +519,7 @@ corte {s['meta']['cutoff']} · BRL · política {POLICY_VERSION}</p>
 <p><small>Gerado pelo motor Python do RetentIQ. Empresa fictícia: nenhum número representa empresa real.</small></p></body></html>"""
     hp = out / f"monthly_report_{run_id}.html"
     hp.write_text(doc, encoding="utf-8")
-    return [pp, hp]
+    return hp
 
 
 def budget_import_template(out: Path) -> Path:

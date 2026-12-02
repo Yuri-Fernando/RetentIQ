@@ -1,6 +1,8 @@
 # Runbook — Retail FP&A
 
 Comandos a partir da raiz do repositório. Python 3.10 com `data-platform/requirements.txt`.
+Opcional: `data-platform/requirements-optional.txt` instala `python-pptx` (PPTX executivo) e
+`kaggle` (download do Olist).
 Node ≥ 18 com `node_modules` em `apps/api` e `apps/web`.
 
 ## 1. Quickstart offline (sem rede, só sintético + fixture)

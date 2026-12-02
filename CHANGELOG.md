@@ -64,7 +64,11 @@ Os módulos existentes não mudaram de comportamento.
 - JSON das requisições limitado a 100 kB (2 MB só na importação de premissas). O rate limit é
   configurável por `RATE_LIMIT_PER_MIN` (padrão 120).
 - `next.config.js`: `staticPageGenerationTimeout: 300` (build na pasta do Google Drive).
-- `requirements.txt`: `xlsxwriter`, `python-pptx`, `requests`.
+- `requirements.txt`: `xlsxwriter`, `requests`.
+- Novo `requirements-optional.txt` com `python-pptx` e `kaggle`. O `python-pptx` puxa o `pillow`,
+  e em Python 3.10 a última versão disponível (12.3.0) tem vulnerabilidades conhecidas
+  (pip-audit do CI). A correção só existe no pillow 13, que exige Python ≥ 3.11. Sem a
+  biblioteca, o export gera o relatório HTML e omite o PPTX.
 
 ### Fixed
 

@@ -65,6 +65,8 @@ SHA-256 de cada um.
 ## Pacote executivo
 
 - `management_pack_<run_id>.pptx`: KPIs YTD × budget e outlook, as duas pontes, alertas (como
-  hipóteses), metodologia e limitações.
+  hipóteses), metodologia e limitações. Só é gerado com `python-pptx` instalado
+  (`requirements-optional.txt`). Ele fica fora do CI porque puxa um `pillow` com vulnerabilidades
+  conhecidas em Python 3.10.
 - `monthly_report_<run_id>.html`: mesmos números.
 - PDF não foi gerado (sem conversor local). Imprima o HTML como PDF pelo navegador.

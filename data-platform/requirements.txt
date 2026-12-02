@@ -8,13 +8,12 @@ openpyxl>=3.1
 scipy>=1.11
 # governança de dados (metadados do dicionário/regras em YAML)
 PyYAML>=6.0
-# Retail FP&A (v2.3.0): workbook Excel com fórmulas, pacote executivo PPTX, downloads de fontes públicas
+# Retail FP&A (v2.3.0): workbook Excel com fórmulas, downloads de fontes públicas
 xlsxwriter>=3.1
-python-pptx>=1.0
-# 13.0.0: corrige as vulnerabilidades da 12.3.0 (PYSEC-2026-4326..4363 e outras), puxada pelo
-# python-pptx e apontada pelo pip-audit no CI em 2026-12-02
-pillow>=13.0.0
 requests>=2.32
+# O pacote executivo PPTX (python-pptx) fica em requirements-optional.txt: ele puxa o pillow, e
+# em Python 3.10 a última versão disponível (12.3.0) tem vulnerabilidades conhecidas (pip-audit,
+# 2026-12-02; correção só no pillow 13, que exige Python >= 3.11). Sem ele, o export gera o HTML.
 # (opcional, só para `fpa fetch --source olist`: CLI oficial do Kaggle — `pip install kaggle`)
 
 # Dev/test (experimentation/, data-platform/revenue/, data-platform/governance/)

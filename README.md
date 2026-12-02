@@ -621,6 +621,9 @@ Changelog completo em [`CHANGELOG.md`](CHANGELOG.md); decisões e sessões em [`
 
 Pré-requisitos:
 - Python 3.10 com `pip install -r data-platform/requirements.txt`;
+- opcional: `pip install -r data-platform/requirements-optional.txt` para o PPTX executivo e a CLI
+  do Kaggle. O `python-pptx` puxa um `pillow` com vulnerabilidades conhecidas em Python 3.10, por
+  isso fica fora do CI. Sem ele, o export gera só o HTML;
 - Node.js 18+ com `node_modules` em `apps/api` e `apps/web`;
 - Docker (opcional: Postgres, Redis, Kafka/RabbitMQ, Prometheus/Grafana).
 

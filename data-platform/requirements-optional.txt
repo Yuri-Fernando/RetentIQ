@@ -1,0 +1,9 @@
+# Dependências opcionais do data-platform (fora do pip-audit do CI).
+#
+# python-pptx: gera o pacote executivo management_pack_<run>.pptx em `fpa/cli.py export`.
+# ATENÇÃO: puxa o pillow. Em Python 3.10 a última versão disponível (12.3.0) tem vulnerabilidades
+# conhecidas (pip-audit, 2026-12-02); a correção está no pillow >= 13.0.0, que exige Python >= 3.11.
+# Instale só para gerar o PPTX localmente, a partir de arquivos confiáveis (o projeto só escreve PPTX).
+python-pptx>=1.0
+# (opcional) CLI oficial do Kaggle para `fpa/cli.py fetch --source olist`
+kaggle>=1.7
