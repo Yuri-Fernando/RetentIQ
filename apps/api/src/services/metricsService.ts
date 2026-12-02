@@ -3,7 +3,7 @@ import { getDb } from "../lib/db";
 /**
  * Funções puras com a lógica de `routes/metrics.ts`, extraídas para serem
  * reaproveitadas tanto pela API REST quanto pelos resolvers GraphQL
- * (idea dev "16 — API GraphQL") — mesma query SQL, duas formas de expor.
+ * (API GraphQL) — mesma query SQL, duas formas de expor.
  */
 
 export interface OverviewMetrics {
@@ -20,7 +20,7 @@ export interface RevenueByCountry {
   orders: number;
 }
 
-/** Visão geral (idea "1 — Dashboard de métricas SaaS" do repertório dev). */
+/** Visão geral (Dashboard de métricas SaaS). */
 export function getOverview(): OverviewMetrics {
   const db = getDb();
 
@@ -42,7 +42,7 @@ export function getOverview(): OverviewMetrics {
   return { ...(overview as object), ...(cancelled as object) } as OverviewMetrics;
 }
 
-/** Receita por país (idea "9 — Análise de campanhas" / segmentação geográfica). */
+/** Receita por país (Análise de campanhas / segmentação geográfica). */
 export function getRevenueByCountry(): RevenueByCountry[] {
   const db = getDb();
   return db

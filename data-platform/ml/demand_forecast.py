@@ -1,7 +1,7 @@
 """
 RetentIQ — Previsão de demanda (receita diária) com Holt-Winters
 
-Implementa a ideia "12. Previsão de demanda" do repertório de dados: série
+Previsão de demanda: série
 histórica -> tendência/sazonalidade -> modelo de referência -> modelo de
 previsão -> comparação previsto x realizado -> métricas de erro.
 

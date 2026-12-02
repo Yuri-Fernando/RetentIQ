@@ -1,5 +1,5 @@
 /**
- * RetentIQ — E2E (idea "30 — Framework de testes automatizados" do repertório
+ * RetentIQ — E2E (Framework de testes automatizados
  * dev). Cobre o fluxo crítico: login -> dashboard carrega os KPIs principais.
  *
  * PENDENTE: requer a API rodando em http://localhost:4000 com o warehouse já

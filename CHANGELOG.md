@@ -7,6 +7,78 @@ Histórico completo de decisões, bugs encontrados/corrigidos e resultados reais
 cada execução: [`docs/HISTORICO.md`](docs/HISTORICO.md). Este arquivo resume apenas
 o que mudou, versão a versão.
 
+## [2.3.0] — 2026-12-02
+
+Retail FP&A & Commercial Intelligence: novo bounded context
+([ADR-005](docs/adr/ADR-005-fpa-bounded-context.md), docs em [`docs/fpa/`](docs/fpa/README.md)).
+Os módulos existentes não mudaram de comportamento.
+
+### Added
+
+- **`data-platform/fpa/`**, o motor financeiro único em Python:
+  - DRE gerencial com sinais e templates por caso;
+  - PVM exato (`Fraction`) com novos/descontinuados/arredondamento explícitos e bridge de lucro
+    bruto com efeito de custo unitário;
+  - budget driver-based (bottom-up + top-down reconciliado, pesos de sazonalidade);
+  - forecast com backtest rolling-origin, campeão por WAPE e intervalos calibrados fora da
+    amostra;
+  - rentabilidade com ABC e rateio explícito;
+  - viabilidade (ROI incremental, ROAS, break-even, VPL, TIR, payback, sensibilidade);
+  - fechamento com 10 checagens e ajustes balanceados.
+- **Quatro casos segregados por `case_id`:**
+  - UCI (real, GBP), lido do warehouse legado e conciliado com a baseline;
+  - Olist (real, BRL), baixado pela CLI oficial do Kaggle, com grãos item/pagamento separados e
+    rateio exato;
+  - laboratório omnichannel **sintético** (BRL) com GL, estoque, CAPEX e 5 anomalias com
+    gabarito;
+  - CVM DFP/ITR (real, BRL) da Magazine Luiza e do Grupo Casas Bahia, com trimestres derivados
+    e validados contra a DFP.
+- Warehouse `fpa.db` com CHECKs e triggers de imutabilidade (budget travado, snapshot
+  publicado), runs com `run_id`/`dataset_hash`/`policy_version` e gates de qualidade que
+  bloqueiam a publicação.
+- **API `/api/fpa/v1`:**
+  - snapshots dos casos;
+  - workflow de budget (draft → submit → approve → lock, com segregação de funções);
+  - fechamento (validar, propor e aprovar ajuste, fechar, reabrir com motivo);
+  - ações de business partnering simuladas;
+  - jobs Python via `execFile` sem shell (what-if, campanha, importação de premissas `.xlsx`,
+    rechecagem de fechamento);
+  - RBAC com personas fictícias e trilha append-only.
+- **Web `/fpa`:** 12 páginas (Overview, DRE, Budget, Forecast, Variance/PVM, Rentabilidade,
+  Campanhas, Fechamento, Ações, Benchmark CVM, Qualidade e fontes, Exportações). O cabeçalho
+  global mostra caso, moeda, período, corte, run e selo de origem.
+- **Exportações do mesmo run:** workbook Excel (SUMIFS, validação, formatação condicional,
+  gráficos, simulador em fórmulas, aba de checagens), star schema CSV/Parquet + DAX + Power
+  Query, PPTX e HTML executivos, modelo de importação de premissas.
+- **Testes e evidências:**
+  - 108 testes Python do FP&A (golden cases da spec, property-based, integração, dado real
+    opcional) e 9 testes vitest de workflow/RBAC;
+  - smoke da API com 55 passos (`apps/api/scripts/fpa-smoke.mjs`) e benchmark de latência;
+  - E2E Playwright (`tests/e2e/fpa/`).
+- CI: o job `data-platform` passa a rodar os testes do FP&A e um build offline com exportação.
+
+### Changed
+
+- JWT carrega o papel (`role`); tokens antigos sem papel caem para `viewer`. O login aceita as
+  personas fictícias do FP&A (`FPA_DEMO_PASSWORD`).
+- JSON das requisições limitado a 100 kB (2 MB só na importação de premissas). O rate limit é
+  configurável por `RATE_LIMIT_PER_MIN` (padrão 120).
+- `next.config.js`: `staticPageGenerationTimeout: 300` (build na pasta do Google Drive).
+- `requirements.txt`: `xlsxwriter`, `requests`.
+- Novo `requirements-optional.txt` com `python-pptx` e `kaggle`. O `python-pptx` puxa o `pillow`,
+  e em Python 3.10 a última versão disponível (12.3.0) tem vulnerabilidades conhecidas
+  (pip-audit do CI). A correção só existe no pillow 13, que exige Python ≥ 3.11. Sem a
+  biblioteca, o export gera o relatório HTML e omite o PPTX.
+
+### Fixed
+
+- PVM: valor com quantidade zero não entrava em nenhum efeito (achado por teste property-based).
+  Agora vira a linha "Valor sem quantidade".
+- API: crash nativo do Node 24 + better-sqlite3 11.10 sob carga, corrigido com cache de
+  statements (`src/lib/stmtCache.ts`).
+- Script de latência: passou a falhar em qualquer resposta diferente de 200 (a 1ª versão mediu
+  respostas 429).
+
 ## [2.2.0] — 2026-11-10
 
 ### Added

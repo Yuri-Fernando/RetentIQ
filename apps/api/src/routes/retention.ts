@@ -7,16 +7,14 @@ import { getIo } from "../lib/socket";
 import { getWinbackQueue } from "../queue/winbackQueue";
 
 /**
- * Módulo "Ações de Retenção" — junta três ideias do repertório de origem:
+ * Módulo "Ações de Retenção" — junta três capacidades:
  *
- * - Kanban estilo Trello (idea dev "8"): cada `retention_actions` é um card
+ * - Kanban estilo Trello: cada `retention_actions` é um card
  *   (`todo` -> `in_progress` -> `done`) associado a um cliente.
- * - Editor visual estilo Notion (idea dev "4"): aqui reduzido a notas em blocos
+ * - Editor visual estilo Notion: aqui reduzido a notas em blocos
  *   por card (`notes_json`), em vez de um editor de documentos completo — cada
  *   bloco é `{type:'text'|'heading'|'checklist', content, checked?}`.
- * - Funil de retenção (`GET /funnel`): reformulação da idea de dados "7 — funil
- *   de recrutamento", que não faz sentido no domínio deste produto (não é RH).
- *   Em vez de estágios de contratação, rastreamos o funil de retenção real:
+ * - Funil de retenção (`GET /funnel`): rastreia o funil de retenção real:
  *   cliente identificado como Alto risco -> Contatado (card criado) -> card em
  *   andamento -> Resolvido/Perdido (card concluído).
  *
@@ -91,7 +89,7 @@ function readRecommendationsFor(customerId: string): CustomerRecommendation[] {
         score: Number(r.score) || 0,
       }));
   } catch {
-    // idea dev "17 — Sistema de recomendação": o script Python que gera esse CSV
+    // Sistema de recomendação: o script Python que gera esse CSV
     // pode não ter rodado ainda — não é um erro do card, só ausência de dado.
     return [];
   }
@@ -268,8 +266,7 @@ retentionRouter.post("/actions/:id/comments", (req, res) => {
 // ---------------------------------------------------------------------------
 
 /**
- * Funil de retenção (reformulação da idea dados "7 — funil de recrutamento"
- * para o domínio do produto): quantos clientes de Alto risco de churn estão em
+ * Funil de retenção: quantos clientes de Alto risco de churn estão em
  * cada estágio — sem ação nenhuma, card criado (`todo`), em andamento
  * (`in_progress`) ou concluído (`done`, que cobre tanto "resolvido" quanto
  * "perdido" — o desfecho fica registrado nas notas do card).
@@ -319,8 +316,8 @@ retentionRouter.get("/funnel", (_req, res) => {
 // ---------------------------------------------------------------------------
 
 /**
- * Recomendações de produtos para oferta de win-back (idea dev "17 — Sistema de
- * recomendação"). Se o CSV ainda não foi gerado pelo script Python, devolve []
+ * Recomendações de produtos para oferta de win-back (Sistema de
+ * recomendação). Se o CSV ainda não foi gerado pelo script Python, devolve []
  * em vez de erro 500 — é uma dependência opcional, não uma falha da rota.
  */
 retentionRouter.get("/recommendations/:customerId", (req, res) => {

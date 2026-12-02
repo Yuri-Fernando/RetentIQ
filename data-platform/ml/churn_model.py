@@ -1,7 +1,7 @@
 """
 RetentIQ — Modelo preditivo de Churn (RFM + Random Forest)
 
-Combina duas ideias do repertório de dados:
+Combina duas abordagens:
   - "6. Análise de churn de clientes" (segmentação de risco por regras)
   - "11. Modelo preditivo de churn" (ML supervisionado com avaliação crítica)
 

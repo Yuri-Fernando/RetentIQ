@@ -2,19 +2,17 @@
 
 // Kanban de Ações de Retenção — /dashboard/retention
 //
-// Este componente concentra três ideias do PDF de origem que fazem mais sentido
+// Este componente concentra três capacidades que fazem mais sentido
 // juntas do que separadas:
-//   - idea dev #8  "Kanban estilo Trello": board com 3 colunas (A Contatar / Em
+//   - Kanban estilo Trello: board com 3 colunas (A Contatar / Em
 //     Andamento / Resolvido), drag-and-drop nativo (sem lib nova — ver nota abaixo).
-//   - idea dev #4  "Editor visual estilo Notion": embutido em cada card como notas em
+//   - Editor visual estilo Notion: embutido em cada card como notas em
 //     blocos (ver components/NotionEditor.tsx), dentro do painel de detalhe.
-//   - idea dev #3  "Chat em tempo real": comentários ao vivo por card via WebSocket
+//   - Chat em tempo real: comentários ao vivo por card via WebSocket
 //     (ver components/RetentionCardChat.tsx).
-//   - idea dados #7 "Funil de recrutamento" (reformulada): no domínio de RH um funil
-//     de recrutamento não faz sentido aqui — reaproveitamos o CONCEITO de funil (etapas
-//     com queda de volume) pra rastrear clientes de Alto risco de churn desde a detecção
+//   - Funil de retenção: etapas com queda de volume para rastrear clientes de Alto risco de churn desde a detecção
 //     até a resolução: Alto risco total → Sem ação → Em andamento → Resolvido.
-//   - idea dev #2 "Sistema de busca avançada" (versão enxuta): sem Algolia/ElasticSearch
+//   - Sistema de busca avançada (versão enxuta): sem Algolia/ElasticSearch
 //     (não haveria volume de dados que justifique isso aqui) — filtro client-side por
 //     cliente ou título do card, o suficiente pro tamanho real do board.
 //
@@ -164,7 +162,7 @@ export default function RetentionPage() {
         </form>
       )}
 
-      {/* Funil de retenção: reformulação da idea dados #7, ver comentário de topo. */}
+      {/* Funil de retenção (ver comentário de topo). */}
       <section className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <KpiCard
           label="Alto risco (total)"

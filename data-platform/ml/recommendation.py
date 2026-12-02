@@ -1,7 +1,7 @@
 """
 RetentIQ — Motor de recomendação por coprodutos (market basket)
 
-Implementa a ideia "17 — Sistema de recomendação" do repertório dev, cruzada
+Sistema de recomendação, integrado
 com o caso de uso de retenção: quando um cliente de Alto risco entra no board
 de ações (ver apps/api/src/routes/retention.ts), o time de retenção precisa
 de uma oferta concreta de win-back — este script gera essas recomendações.

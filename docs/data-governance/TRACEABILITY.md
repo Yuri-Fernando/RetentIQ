@@ -1,6 +1,6 @@
 # Matriz de rastreabilidade — Administração e Modelagem de Dados
 
-> Requisito (perfil de vaga de AD/modelagem) → o que já existia → o que foi feito →
+> Requisito (competências de administração e modelagem de dados) → o que já existia → o que foi feito →
 > arquivo → teste/evidência → status. Status usa o vocabulário:
 > **VALIDADO** (testado e verificado sobre dado real ou banco real) · **TESTADO**
 > (teste automatizado verde) · **DOCUMENTADO** · **NOT_RUN** (com motivo).

@@ -1,0 +1,559 @@
+{
+  "generated_at": "2026-12-02T20:12:13+00:00",
+  "git_head_base": "55558c723f0b9fa3a410b0659dbb5229418707a2",
+  "note": "Código da v2.3.0 ainda não commitado no momento da geração; SHA-256 dos arquivos de código abaixo identifica a versão.",
+  "environment": {
+    "os": "Windows 11 Pro 10.0.26300",
+    "cpu": "Intel Core i5-9400F (6 núcleos)",
+    "ram_gb": 34.3,
+    "python": "3.10.8",
+    "node": "v24.19.0",
+    "playwright": "1.62.1 (Chromium headless shell 1255)",
+    "repo_location": "pasta sincronizada do Google Drive (G:)"
+  },
+  "test_runs": [
+    {
+      "what": "baseline antes de qualquer mudança",
+      "cmd": "python -m pytest experimentation/tests data-platform/tests -q",
+      "when_utc": "2026-11-30T21:34:25Z",
+      "exit": 0,
+      "result": "100 passed, 6 skipped"
+    },
+    {
+      "what": "regressão final (legado + FP&A)",
+      "cmd": "python -m pytest experimentation/tests data-platform/tests -q",
+      "when_utc": "2026-12-02T19:35:28Z",
+      "exit": 0,
+      "result": "208 passed, 6 skipped (6 = laboratório PostgreSQL sem RETENTIQ_PG_DSN)"
+    },
+    {
+      "what": "API vitest + tsc",
+      "cmd": "cd apps/api && vitest run && tsc --noEmit",
+      "when_utc": "2026-12-02T19:38Z",
+      "exit": 0,
+      "result": "12 passed (9 novos de workflow/RBAC); tsc ok"
+    },
+    {
+      "what": "API lint",
+      "cmd": "cd apps/api && npm run lint",
+      "when_utc": "2026-11-30T23:25Z",
+      "exit": 0,
+      "result": "sem erros"
+    },
+    {
+      "what": "web lint + tsc",
+      "cmd": "cd apps/web && next lint && tsc --noEmit",
+      "when_utc": "2026-12-01T00:20Z",
+      "exit": 0,
+      "result": "No ESLint warnings or errors; tsc ok"
+    },
+    {
+      "what": "web build de produção",
+      "cmd": "cd apps/web && next build",
+      "when_utc": "2026-12-02T18:25:26Z→19:01:07Z",
+      "exit": 0,
+      "result": "18 rotas (12 em /fpa)"
+    },
+    {
+      "what": "smoke da API com 4 personas",
+      "cmd": "node apps/api/scripts/fpa-smoke.mjs docs/fpa/evidence/api_smoke.json",
+      "when_utc": "2026-11-30T23:3xZ",
+      "exit": 0,
+      "result": "55/55 passos"
+    },
+    {
+      "what": "latência dos snapshots",
+      "cmd": "node apps/api/scripts/fpa-latency.mjs 80 docs/fpa/evidence/api_latency.json",
+      "when_utc": "2026-11-30T23:50Z",
+      "exit": 0,
+      "result": "p95 20–180 ms; todas as respostas 200"
+    },
+    {
+      "what": "E2E Playwright pela interface",
+      "cmd": "cd apps/web && playwright test -c playwright.fpa.config.ts",
+      "when_utc": "2026-12-02T19:3xZ",
+      "exit": 0,
+      "result": "4 passed; 20 screenshots"
+    },
+    {
+      "what": "builds reais publicados",
+      "cmd": "python data-platform/fpa/cli.py build --case all --profile medium (+ build --case uci em 2026-12-02)",
+      "exit": 0,
+      "result": "4 casos published"
+    },
+    {
+      "what": "readme-check",
+      "cmd": "jarvis.py readme-check <repo>",
+      "when_utc": "2026-12-02",
+      "exit": 0,
+      "result": "ok (em-desenvolvimento)"
+    }
+  ],
+  "published_runs": [
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "case_id": "lab_omni_brl",
+      "created_at": "2026-11-30T23:03:14+00:00",
+      "status": "published",
+      "dataset_hash": "d0225fd3805dbea3b305ea94e2be87eaa12b4d6dad98bc35d5d37fda3394f1ee",
+      "policy_version": "fpa-policy-1.0",
+      "code_version": "2.3.0",
+      "cutoff": "2026-10",
+      "duration_s": 67.173
+    },
+    {
+      "run_id": "uci_gbp-20261130T230433Z-fb655f",
+      "case_id": "uci_gbp",
+      "created_at": "2026-11-30T23:04:33+00:00",
+      "status": "published",
+      "dataset_hash": "0447b563b1b413721622554bc9783d437f24a132632c6b6d8173fb63863ae233",
+      "policy_version": "fpa-policy-1.0",
+      "code_version": "2.3.0",
+      "cutoff": null,
+      "duration_s": 16.224
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "case_id": "olist_brl",
+      "created_at": "2026-11-30T23:06:30+00:00",
+      "status": "published",
+      "dataset_hash": "967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784",
+      "policy_version": "fpa-policy-1.0",
+      "code_version": "2.3.0",
+      "cutoff": null,
+      "duration_s": 135.339
+    },
+    {
+      "run_id": "cvm_public_brl-20261130T230737Z-bdc82a",
+      "case_id": "cvm_public_brl",
+      "created_at": "2026-11-30T23:07:37+00:00",
+      "status": "published",
+      "dataset_hash": "2352d57e00bce204fa981f1fcf0de6fbd7e86f30a33338c3122a289639c3a21b",
+      "policy_version": "fpa-policy-1.0",
+      "code_version": "2.3.0",
+      "cutoff": null,
+      "duration_s": 44.145
+    },
+    {
+      "run_id": "uci_gbp-20261202T182909Z-d23ffb",
+      "case_id": "uci_gbp",
+      "created_at": "2026-12-02T18:29:09+00:00",
+      "status": "published",
+      "dataset_hash": "0447b563b1b413721622554bc9783d437f24a132632c6b6d8173fb63863ae233",
+      "policy_version": "fpa-policy-1.0",
+      "code_version": "2.3.0",
+      "cutoff": null,
+      "duration_s": 70.237
+    }
+  ],
+  "quality_checks_published": [
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "check_id": "Q01",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "check_id": "Q02",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "check_id": "Q03",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "check_id": "Q04",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "check_id": "Q05",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "check_id": "Q06",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "check_id": "Q07",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "lab_omni_brl-20261130T230314Z-c87f99",
+      "check_id": "Q08",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "uci_gbp-20261130T230433Z-fb655f",
+      "check_id": "U01",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "uci_gbp-20261130T230433Z-fb655f",
+      "check_id": "U02",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "uci_gbp-20261130T230433Z-fb655f",
+      "check_id": "U03",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "uci_gbp-20261130T230433Z-fb655f",
+      "check_id": "U04",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O01",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O02",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O03",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O04",
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O05",
+      "severity": "warning",
+      "status": "fail"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O06",
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O07",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O08",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "olist_brl-20261130T230630Z-aafc11",
+      "check_id": "O09",
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "run_id": "cvm_public_brl-20261130T230737Z-bdc82a",
+      "check_id": "D01",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "cvm_public_brl-20261130T230737Z-bdc82a",
+      "check_id": "D02",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "cvm_public_brl-20261130T230737Z-bdc82a",
+      "check_id": "D03",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "cvm_public_brl-20261130T230737Z-bdc82a",
+      "check_id": "D04",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "cvm_public_brl-20261130T230737Z-bdc82a",
+      "check_id": "D05",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "uci_gbp-20261202T182909Z-d23ffb",
+      "check_id": "U01",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "uci_gbp-20261202T182909Z-d23ffb",
+      "check_id": "U02",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "uci_gbp-20261202T182909Z-d23ffb",
+      "check_id": "U03",
+      "severity": "critical",
+      "status": "pass"
+    },
+    {
+      "run_id": "uci_gbp-20261202T182909Z-d23ffb",
+      "check_id": "U04",
+      "severity": "critical",
+      "status": "pass"
+    }
+  ],
+  "sources": {
+    "olist_brazilian_ecommerce": {
+      "status": "manual_import",
+      "license": "CC BY-NC-SA 4.0 (Kaggle olistbr/brazilian-ecommerce)",
+      "fetched_at": "2026-11-30T22:51:32Z",
+      "files": {
+        "brazilian-ecommerce.zip": {
+          "sha256": "967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784",
+          "bytes": 44717580
+        }
+      }
+    },
+    "cvm_dfp_itr": {
+      "status": "downloaded",
+      "license": "ODbL — Portal de Dados Abertos CVM (verificar https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp)",
+      "fetched_at": "2026-11-30T21:52:10Z",
+      "files": {
+        "cad_cia_aberta.csv": {
+          "sha256": "51a9406d74a9bf522633966a3fd214701fa9fb997dbd3953f8d4e500f48ec9a3",
+          "bytes": 1496068
+        },
+        "dfp_cia_aberta_2021.zip": {
+          "sha256": "64b8693b709538a0357c5179ae02231cb380d0000956ee57a873a21d4efda2e4",
+          "bytes": 13283026
+        },
+        "dfp_cia_aberta_2022.zip": {
+          "sha256": "1f506c6525fb119e3243be66ad8546f69b36448c23518a301458a98c5ad3d36b",
+          "bytes": 13449823
+        },
+        "dfp_cia_aberta_2023.zip": {
+          "sha256": "449331031acec7cadbe288f52c8216ef7b523e91c6a2102dc242f7b168c24345",
+          "bytes": 13563254
+        },
+        "dfp_cia_aberta_2024.zip": {
+          "sha256": "63e9b8dea9970b1b513df0ab1d8e45918dd772b85049d3295575c8c33ab15f3a",
+          "bytes": 13397608
+        },
+        "dfp_cia_aberta_2025.zip": {
+          "sha256": "75ea1b83d4680007636b1a5989478a7c52d623f6d049933b7a4fe31d42ee1bb5",
+          "bytes": 12906854
+        },
+        "itr_cia_aberta_2022.zip": {
+          "sha256": "471b845e88580e133688b0dfead5020f01cd40e23a67ae1f8ab699e78624c53a",
+          "bytes": 32329024
+        },
+        "itr_cia_aberta_2023.zip": {
+          "sha256": "9e7c31f3208528bbac3d3c75e2e2468abd645faa22fa3de325736132b27aa668",
+          "bytes": 32356016
+        },
+        "itr_cia_aberta_2024.zip": {
+          "sha256": "309ae5939090d9f1a7211ba8ce03753404697ddeaee22e628c25efddefdd02d5",
+          "bytes": 32726012
+        },
+        "itr_cia_aberta_2025.zip": {
+          "sha256": "478914e836f8d22f36612ce998d6450113b002caad91b1c3a0fe8280f7dccb2c",
+          "bytes": 31744354
+        },
+        "itr_cia_aberta_2026.zip": {
+          "sha256": "f234fe5251495c2f7fcc2cdb92917b84722470006c2cc1ca4e9ce4d9808c07a5",
+          "bytes": 29583774
+        }
+      }
+    }
+  },
+  "evidence_files": [
+    {
+      "path": "docs/fpa/evidence/api_latency.json",
+      "sha256": "13159b1b130a00f9954e5b4f55493d741eef49d8dee87c9cbb714481ec1a0d5a",
+      "bytes": 1374
+    },
+    {
+      "path": "docs/fpa/evidence/api_smoke.json",
+      "sha256": "cbb02672f46f13934fe13545d8c1d7204c34e8f771f3ca7d50a1d54e4d1d01ab",
+      "bytes": 16275
+    },
+    {
+      "path": "docs/fpa/evidence/e2e_results.json",
+      "sha256": "81d70aa090ef4af02f33676af5bef1c1aac6c25b0c66564de628f15366afb6dc",
+      "bytes": 6273
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/01-overview-lab.png",
+      "sha256": "a62cedddb7414f5a9b2c5f97fc3488ea37865593d9e8348e0c1010757d43c4f2",
+      "bytes": 202340
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/02-dre.png",
+      "sha256": "4984a366f9e1523fcb27997fd5f20a8d445c56dd3ab76bcee62c9db82220fc78",
+      "bytes": 189156
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/03-budget.png",
+      "sha256": "06ca131f13fb4093d26b3ec8b80e0b75e296a4ab83fc2db14219607e0399404a",
+      "bytes": 92021
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/04-forecast.png",
+      "sha256": "94071117f0a0bcfcce85dbff8708e63bf1012bbe509711bd0f95a6a50354a8e4",
+      "bytes": 185311
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/05-variance.png",
+      "sha256": "87364da3d0fd725d8f6019d42aa904b424fccf3b63378420d6a8eb97ad006a5e",
+      "bytes": 314201
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/06-profitability.png",
+      "sha256": "cb7e5b939ccb24a66819c89bece11d1f2bb9e7e311102ab9f1e9fc7a5b40c90c",
+      "bytes": 235991
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/07-campaigns.png",
+      "sha256": "4b7e76558f36d00158b8b05e3c463f7e6a175fd8ea435ed4eca3c940fe866beb",
+      "bytes": 134811
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/08-closing.png",
+      "sha256": "607429fb5fd46a8c053492d87a97249957e0b536b1911a25cdebd440d3a32fc4",
+      "bytes": 171524
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/09-actions.png",
+      "sha256": "d7346725fcc771fd76ce8ac0f79ba39f02acec995a5224c0a1411a88a77eb165",
+      "bytes": 52250
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/10-benchmark.png",
+      "sha256": "3d0af0366cebd694c31511ef76bfac9657ec0fbde578aa627ab71236fbae1d24",
+      "bytes": 174194
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/11-quality.png",
+      "sha256": "b37337efa24f9c5aed84e4a133018a3acc2c0c3c09b44cb4138a5dccffc7110d",
+      "bytes": 160048
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/12-exports.png",
+      "sha256": "dda644c9934a852472297d34e2cacbc2f89a520ac94eefcb27c30fe3730f594c",
+      "bytes": 179584
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/13-budget-draft-analista.png",
+      "sha256": "7a69eb7673b11544d26d148cd1e7d92f429b4599ebe53e50d585e215c0ca43b5",
+      "bytes": 198499
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/14-budget-travado-controller.png",
+      "sha256": "e308f65141a909c426ff580dfa46078f4949a460d62417812087d2b1d31a81eb",
+      "bytes": 159623
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/15-fechamento-bloqueado.png",
+      "sha256": "cbfdb93fb037fe160323693ed5ca872f50179e54d4af5c7d6e59a619d1d9b5f3",
+      "bytes": 178394
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/16-fechamento-fechado.png",
+      "sha256": "652915850c82768449d2d2cc25904a68d254a7a50a9fb8b709fc12ea101276f7",
+      "bytes": 206091
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/17-overview-olist.png",
+      "sha256": "a6602253f38540e98947725b8a75bb46582610372edd159c909f71c8de3a5f53",
+      "bytes": 113539
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/18-variance-olist.png",
+      "sha256": "fa96062afd6f507c8d243e06940369aff12b8638e16f4dfeab4d9a101221a01f",
+      "bytes": 77115
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/19-forecast-uci.png",
+      "sha256": "be2cf5aef6cdd84c1d875332d7d189441cedc3521f81090fc1b33c12072da8f6",
+      "bytes": 85648
+    },
+    {
+      "path": "docs/fpa/evidence/screenshots/20-dre-cvm.png",
+      "sha256": "890c8229955aaba039e61ee5e2eac4b162052ac8e1910687e6fa16e8a9c0a180",
+      "bytes": 103342
+    }
+  ],
+  "code_files_sha256": {
+    "data-platform/fpa/__init__.py": "e31b21493d644a70fbc75a27b36e9a85b85b89b476705b2b3b7a9e96de4938a2",
+    "data-platform/fpa/cli.py": "aa3a04e0cdba099d6a6c821ec74227fa36744ec7e00d90f722ab84d348135f38",
+    "data-platform/fpa/closing.py": "3e83bd3e185e1c39872cfa2f2e57f4f02152959418555703712225d84b49b6cc",
+    "data-platform/fpa/forecast.py": "30d896976ddc87e772554b27c7c0682974d7afe775743bda63a14e99dfb2db1d",
+    "data-platform/fpa/jobs.py": "539061725a9a5d1df60e57333016fcd19e041cef2387c2313c13db42fed36aed",
+    "data-platform/fpa/money.py": "1afea7e179500698eefbdd58ae4f52f2e7e8a12d8049049132dcb28644db75cf",
+    "data-platform/fpa/pipeline.py": "4de2ff227c2245df89f4b7c5669bf00e21848e69a66a5ab0eec8d3a09dc5744b",
+    "data-platform/fpa/pipeline_real.py": "aa29efec2ec3e42bfc3d86e7b07b65acec86e23694b4f5241125b4a0dc569255",
+    "data-platform/fpa/planning.py": "89a3ff8887330f8b68ce41b52c61a6c9d06a31b19a264075ecbeda9990aef61a",
+    "data-platform/fpa/pnl.py": "eb3b743dcf45ea4e7a39e3cb4af989f199192fb70862199aa1e0a908ed590762",
+    "data-platform/fpa/profitability.py": "bb0fe20aabddfb3dd6914cc7c427e19edac16e67fc87ad3762b06396fc32f48b",
+    "data-platform/fpa/provenance.py": "5571607aeea1e3584b94ce6ddb2389790686c47580194fa741f695e5874f3ed3",
+    "data-platform/fpa/reporting.py": "24642652a688b7bcac8a60c3e82a179909b1439dd4082b16cb7af839ccdba5cd",
+    "data-platform/fpa/sources/__init__.py": "0c688734ebad55d017447233557968de96ba60748f3e4c84d4109a2dda979e6d",
+    "data-platform/fpa/sources/cvm.py": "e7e396c2cc29e4d2c29bb41f1f0cffbf4af1e415792695a06fa54d45d5d6b89e",
+    "data-platform/fpa/sources/fetch.py": "4c6d60b2efeb5ac2324d393d48987ac16e6e37523af31f3e53c8f79065e02b7e",
+    "data-platform/fpa/sources/olist.py": "6dfa82cc058626306447c72d65ee8dfe3249df5ace94818cd07f2fe0ec663f9e",
+    "data-platform/fpa/sources/synthetic_retail.py": "24b8e4ce4a798483347a1aad190304f56411ee847fee1f6735e7abcc15f94130",
+    "data-platform/fpa/sources/uci.py": "c1460580cf8c49a298b127c544cd22d2155111c8a851a81cb51ceca92eb4d7d0",
+    "data-platform/fpa/sql/schema_fpa.sql": "90471592c80a0725a0c0b2260e8f1f603d41632146f4b9dea967e84f329de75e",
+    "data-platform/fpa/variance.py": "59f1b57b9bce00519222e647b1eb66fd5fff1d7473577aadcbd316f9db58e4d2",
+    "data-platform/fpa/viability.py": "61c52f2827048244a4891e5f44e27797e712f0f95aec13735a4b8bfed1c37f20",
+    "data-platform/fpa/warehouse.py": "3fb8eb6dd4ce8621a35a6c29ef223d60e8e54a237b8cbf489576d60726deeef6",
+    "apps/api/src/fpa/fpaDb.ts": "d462a09d20f2903bd6152b1dda27899716afe681e2764aca38374e8fcb1c8195",
+    "apps/api/src/fpa/fpaState.ts": "363fd46a12ae8e907bc5078de8283c6b45f28404ea69054e9227b8fd3b68286c",
+    "apps/api/src/fpa/pythonJobs.ts": "56891a763e71f0552af80cbb833083c2c7031eee6d39acd95cb31fd317321c5b",
+    "apps/api/src/fpa/rbac.ts": "9e4473b307e8e863a738a444aa1f815d9f9e1138c5b7a298a6c09e4a8906da4b",
+    "apps/api/src/fpa/workflow.test.ts": "5239b5437da59444a942b717d4906aff1d08dbf21cee1c1738079253e39f584d",
+    "apps/api/src/fpa/workflow.ts": "55ca63d3d1f402eb25b28ba64b5698f4ffeededca322678324c0d9868c9d2643",
+    "apps/api/src/routes/fpa.ts": "52356eeca60be19c4f2fba3484685a66ff146257cdfe36cccf88fe74d50c9b62",
+    "apps/web/app/fpa/actions/page.tsx": "f7fab825d42288c7474256a82532e31cfd8477a28a20a77a17fbe0d142cce8df",
+    "apps/web/app/fpa/benchmark/page.tsx": "ff3b9b2221ab69a32a7fbc71275f021cce99f3b388beca3cae5c35ce82e68e11",
+    "apps/web/app/fpa/budget/page.tsx": "c1280e1931a0e9c146b22c83a52472ec44687409eecce23db1cdb0fcb2feb02f",
+    "apps/web/app/fpa/campaigns/page.tsx": "642ca300c76539bcb1647d8c121f9e28de63c80e574fd242f982171b3916cd4f",
+    "apps/web/app/fpa/closing/page.tsx": "d32266d73726049fbf792ca60678cc8b475d67ade8514ad088656ee5e90ca18a",
+    "apps/web/app/fpa/dre/page.tsx": "b04053633033f3965b429418dd4346bbc062b46de02b74b9a4cf749046d438ac",
+    "apps/web/app/fpa/exports/page.tsx": "ed62513424ffb5a3b8b176f5dc2bb86383982f857c5e085261a88353f25d2c0d",
+    "apps/web/app/fpa/forecast/page.tsx": "096d7aaae8a8a09133d48397eb17f512b001a5e12d99faef0d655cf9c582b205",
+    "apps/web/app/fpa/layout.tsx": "c612c0b1a2a698aba6d002a0331985e39bfafef1c434308b7ad89c7cfb0e7b03",
+    "apps/web/app/fpa/page.tsx": "31d1f8d0f80893e4ef65a6fa6162d73a4d2ce4c3f988709a03fd9b463e180e56",
+    "apps/web/app/fpa/profitability/page.tsx": "37768f0e609c1b7d7d3ce3fe6c96610060855a1b1ee9e1ba6535a60307ed37cf",
+    "apps/web/app/fpa/quality/page.tsx": "f2fd20e6175838e1f5626b3aba69a319b4a473afeab138bdd1631594829c68b8",
+    "apps/web/app/fpa/variance/page.tsx": "7314a44b289f045feaf0fd77b18e894887e8276969d23b693bdc65a007f0e3bb",
+    "apps/web/components/fpa/FpaShell.tsx": "cc4257aa6ccc80ff95ecb8b5cd0495c969d02bbced7c5278c884b4791dbef93c",
+    "apps/web/components/fpa/ui.tsx": "d31b1e79eee32f4522672373120deb3c034c0cae8ae02d60df0a065b61db873a"
+  }
+}

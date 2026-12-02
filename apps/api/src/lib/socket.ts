@@ -6,7 +6,7 @@ import { Server as SocketIOServer } from "socket.io";
  * `routes/retention.ts` — possam importar a instância `io` já criada sem gerar
  * import circular com `server.ts` (que é o ponto de entrada da aplicação).
  *
- * Uso do quadro Kanban em tempo real (idea dev "8 — Kanban estilo Trello"):
+ * Uso do quadro Kanban em tempo real (Kanban estilo Trello):
  * o cliente entra numa "sala" por card (`retention-action-${id}`) para receber
  * comentários novos ao vivo, sem precisar dar polling na API.
  */

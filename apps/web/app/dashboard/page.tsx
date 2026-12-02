@@ -57,7 +57,7 @@ export default function DashboardPage() {
   const [alert, setAlert] = useState<string | null>(null);
 
   useEffect(() => {
-    // idea "14 — Sistema de notificações" (dev): recebe alertas em tempo real
+    // Sistema de notificações: recebe alertas em tempo real
     // quando o backend detecta clientes de Alto risco de churn.
     const socket = io(API_URL);
     socket.on("churn-alert", (payload: { high_risk_customers: number }) => {
@@ -83,6 +83,12 @@ export default function DashboardPage() {
             className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/10"
           >
             Ações de Retenção →
+          </Link>
+          <Link
+            href="/fpa"
+            className="rounded-lg border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-xs text-indigo-200 hover:bg-indigo-500/20"
+          >
+            Retail FP&amp;A →
           </Link>
           <button
             onClick={() => {
