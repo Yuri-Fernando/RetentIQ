@@ -11,6 +11,7 @@ import { churnRouter } from "./routes/churn";
 import { forecastRouter } from "./routes/forecast";
 import { metricsRouter } from "./routes/metrics";
 import { retentionRouter } from "./routes/retention";
+import { fpaRouter } from "./routes/fpa";
 import { requireAuth } from "./middleware/auth";
 import { readCsv } from "./lib/csv";
 import { createSocketServer } from "./lib/socket";
@@ -23,19 +24,25 @@ const io = createSocketServer(httpServer);
 
 app.use(helmet());
 app.use(cors({ origin: process.env.WEB_ORIGIN ?? "http://localhost:3000" }));
-app.use(express.json());
+// JSON até 100 kB em todas as rotas; só a importação de premissas (.xlsx em base64) aceita até 2 MB.
+const jsonSmall = express.json({ limit: "100kb" });
+const jsonImport = express.json({ limit: "2mb" });
+app.use((req, res, next) =>
+  (req.path === "/api/fpa/v1/lab_omni_brl/budgets/import" ? jsonImport : jsonSmall)(req, res, next)
+);
 app.use(metricsMiddleware);
 
-// idea "19 — Sistema de rate limiting" do repertório dev: protege a API de abuso.
+// Sistema de rate limiting: protege a API de abuso.
 // Usa armazenamento em memória por padrão; ver infra/docker para trocar por Redis.
-const limiter = rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true });
+// Padrão 120 req/min; RATE_LIMIT_PER_MIN permite subir o limite em testes E2E locais.
+const limiter = rateLimit({ windowMs: 60_000, limit: Number(process.env.RATE_LIMIT_PER_MIN ?? 120), standardHeaders: true });
 app.use(limiter);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", service: "retentiq-api", timestamp: new Date().toISOString() });
 });
 
-// idea dev "29 — Monitoramento de aplicação": sem requireAuth de propósito — é
+// Monitoramento de aplicação: sem requireAuth de propósito — é
 // o endpoint que o Prometheus faz scrape (infra/monitoring/prometheus.yml),
 // rodando na rede interna do docker-compose, não exposto publicamente na prática.
 app.get("/metrics", metricsHandler);
@@ -45,8 +52,10 @@ app.use("/api/metrics", requireAuth, metricsRouter);
 app.use("/api/churn", requireAuth, churnRouter);
 app.use("/api/forecast", requireAuth, forecastRouter);
 app.use("/api/retention", requireAuth, retentionRouter);
+// Retail FP&A (v2.3.0) — bounded context separado; ver docs/adr/ADR-005-fpa-bounded-context.md
+app.use("/api/fpa/v1", requireAuth, fpaRouter);
 
-// idea dev "16 — API GraphQL": alternativa de leitura à API REST, protegida
+// API GraphQL: alternativa de leitura à API REST, protegida
 // pelo mesmo middleware JWT. Se a inicialização do Yoga falhar por qualquer
 // motivo, isso não pode derrubar o processo inteiro — mesmo princípio já
 // seguido pelo rate limiter, que cai para memória se o Redis não estiver lá.
@@ -72,8 +81,7 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
   res.status(500).json({ error: "Erro interno do servidor." });
 });
 
-// idea "14 — Sistema de notificações" (dev) cruzada com "6 — Análise de churn"
-// (dados): a cada intervalo, reavalia se existem clientes de Alto risco recém
+// Notificações de churn: a cada intervalo, reavalia se existem clientes de Alto risco recém
 // carregados e emite um evento em tempo real para quem estiver com o dashboard
 // aberto (WebSocket via Socket.io).
 const CHURN_ALERT_INTERVAL_MS = 5 * 60_000;

@@ -18,9 +18,22 @@ Próximos passos do RetentIQ, consolidados aqui (antes espalhados entre o README
 
 ### Dados
 
-- **Dataset Olist (opcional)** — trocar o dataset do Reino Unido (UCI Online Retail
-  II) pelo dataset brasileiro Olist, mais comum em portfólios de dados nacionais.
-  Requer conta Kaggle + token `kaggle.json` (credenciais pessoais, não incluídas).
+- ~~Dataset Olist~~: **entregue na v2.3.0** como caso B do módulo FP&A (download pela CLI
+  oficial do Kaggle). O UCI continua sendo o dataset do pipeline de churn.
+
+### Retail FP&A (v2.3.0) — pendências e próximos passos
+
+Detalhe em [`docs/fpa/LIMITATIONS.md`](docs/fpa/LIMITATIONS.md).
+
+- Recalcular o workbook no Excel/LibreOffice e conferir a aba `Checks` (hoje a paridade é
+  emulada em Python).
+- Conferência amostral CVM × Central de Resultados do RI (2–3 trimestres).
+- Adaptador M5 (Walmart) com conversão wide → long em DuckDB/Parquet e backtest de 28 dias.
+- Séries macro (BCB SGS: IPCA/Selic; IBGE SIDRA: PMC) como contexto/regressoras com data de
+  disponibilidade.
+- Calibração dos intervalos de forecast (conformal por horizonte) e benchmark do perfil `large`
+  (~0,9 mi linhas).
+- PBIX/PBIP validado no Power BI Desktop; PDF do pacote executivo.
 
 ### `experimentation/` — possíveis extensões futuras
 

@@ -1,0 +1,612 @@
+{
+  "generated_at": "2026-11-30T23:28:47.453Z",
+  "base_url": "http://localhost:4100",
+  "failures": 0,
+  "total": 55,
+  "facts": {
+    "cases": [
+      {
+        "case_id": "uci_gbp",
+        "badge": "REAL — OBSERVADO",
+        "run_id": "uci_gbp-20261130T230433Z-fb655f"
+      },
+      {
+        "case_id": "olist_brl",
+        "badge": "REAL — OBSERVADO",
+        "run_id": "olist_brl-20261130T230630Z-aafc11"
+      },
+      {
+        "case_id": "lab_omni_brl",
+        "badge": "SINTÉTICO",
+        "run_id": "lab_omni_brl-20261130T230314Z-c87f99"
+      },
+      {
+        "case_id": "cvm_public_brl",
+        "badge": "REAL — PÚBLICO (CVM)",
+        "run_id": "cvm_public_brl-20261130T230737Z-bdc82a"
+      }
+    ],
+    "scenario_rl_delta_cents": 420595419,
+    "budget_final_status": "locked",
+    "budget_events": [
+      "create:-→draft@fpa_analyst",
+      "edit:draft→draft@fpa_analyst",
+      "submit:draft→submitted@commercial_manager",
+      "approve:submitted→approved@controller",
+      "lock:approved→locked@controller"
+    ],
+    "close_first_validation": {
+      "status": "validating",
+      "critical": [
+        "C02",
+        "C03"
+      ]
+    },
+    "close_after_adjustment": {
+      "status": "reconciled",
+      "critical": []
+    },
+    "close_events": [
+      "validate:open→validating@fpa_analyst",
+      "adjustment_proposed:-→-@fpa_analyst",
+      "validate:validating→reconciled@fpa_analyst",
+      "close:reconciled→closed@controller",
+      "reopen:closed→validating@controller"
+    ]
+  },
+  "steps": [
+    {
+      "name": "login analista@retentiq.dev",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 1145,
+      "summary": "token,expiresIn,role"
+    },
+    {
+      "name": "login gestor@retentiq.dev",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 13,
+      "summary": "token,expiresIn,role"
+    },
+    {
+      "name": "login controller@retentiq.dev",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 6,
+      "summary": "token,expiresIn,role"
+    },
+    {
+      "name": "login viewer@retentiq.dev",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 10,
+      "summary": "token,expiresIn,role"
+    },
+    {
+      "name": "login com senha errada",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 401,
+      "expected": 401,
+      "ok": true,
+      "ms": 8,
+      "summary": "Credenciais inválidas."
+    },
+    {
+      "name": "sem token",
+      "method": "GET",
+      "path": "/api/fpa/v1/cases",
+      "status": 401,
+      "expected": 401,
+      "ok": true,
+      "ms": 9,
+      "summary": "Token ausente. Faça login em POST /auth/login."
+    },
+    {
+      "name": "lista de casos",
+      "method": "GET",
+      "path": "/api/fpa/v1/cases",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 926,
+      "summary": "0,1,2,3"
+    },
+    {
+      "name": "meta lab_omni_brl",
+      "method": "GET",
+      "path": "/api/fpa/v1/lab_omni_brl/snapshots/meta",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 13,
+      "summary": "case_id,key,run_id,created_at,origin,data"
+    },
+    {
+      "name": "meta olist_brl",
+      "method": "GET",
+      "path": "/api/fpa/v1/olist_brl/snapshots/meta",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 18,
+      "summary": "case_id,key,run_id,created_at,origin,data"
+    },
+    {
+      "name": "meta uci_gbp",
+      "method": "GET",
+      "path": "/api/fpa/v1/uci_gbp/snapshots/meta",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 14,
+      "summary": "case_id,key,run_id,created_at,origin,data"
+    },
+    {
+      "name": "meta cvm_public_brl",
+      "method": "GET",
+      "path": "/api/fpa/v1/cvm_public_brl/snapshots/meta",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 9,
+      "summary": "case_id,key,run_id,created_at,origin,data"
+    },
+    {
+      "name": "overview lab",
+      "method": "GET",
+      "path": "/api/fpa/v1/lab_omni_brl/snapshots/overview",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 11,
+      "summary": "case_id,key,run_id,created_at,origin,data"
+    },
+    {
+      "name": "budget N/A no Olist (sem snapshot)",
+      "method": "GET",
+      "path": "/api/fpa/v1/olist_brl/snapshots/budget",
+      "status": 404,
+      "expected": 404,
+      "ok": true,
+      "ms": 26,
+      "summary": "Snapshot 'budget' indisponível para olist_brl."
+    },
+    {
+      "name": "caso inexistente / injeção",
+      "method": "GET",
+      "path": "/api/fpa/v1/x';DROP%20TABLE%20fpa_run;--/snapshots/meta",
+      "status": 404,
+      "expected": 404,
+      "ok": true,
+      "ms": 10,
+      "summary": "Caso desconhecido."
+    },
+    {
+      "name": "snapshot fora da allowlist",
+      "method": "GET",
+      "path": "/api/fpa/v1/lab_omni_brl/snapshots/sqlite_master",
+      "status": 404,
+      "expected": 404,
+      "ok": true,
+      "ms": 14,
+      "summary": "Snapshot desconhecido."
+    },
+    {
+      "name": "what-if +5% preço",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/scenarios",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 5658,
+      "summary": "job_id,replayed,result"
+    },
+    {
+      "name": "what-if negado ao viewer",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/scenarios",
+      "status": 403,
+      "expected": 403,
+      "ok": true,
+      "ms": 6,
+      "summary": "Seu papel (viewer) não tem a permissão scenario:run."
+    },
+    {
+      "name": "what-if fora da faixa",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/scenarios",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "ms": 7,
+      "summary": "Payload inválido"
+    },
+    {
+      "name": "what-if chave não permitida",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/scenarios",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "ms": 14,
+      "summary": "Payload inválido"
+    },
+    {
+      "name": "criar budget draft",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets",
+      "status": 201,
+      "expected": 201,
+      "ok": true,
+      "ms": 12660,
+      "summary": "id,case_id,name,base_version,status,result_run_job"
+    },
+    {
+      "name": "viewer não cria budget",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets",
+      "status": 403,
+      "expected": [
+        400,
+        403
+      ],
+      "ok": true,
+      "ms": 6,
+      "summary": "Seu papel (viewer) não tem a permissão budget:edit."
+    },
+    {
+      "name": "editar draft",
+      "method": "PATCH",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets/1",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 6615,
+      "summary": "id,case_id,name,base_version,status,result_run_job"
+    },
+    {
+      "name": "analista não aprova",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets/1/approve",
+      "status": 403,
+      "expected": 403,
+      "ok": true,
+      "ms": 5,
+      "summary": "Seu papel (fpa_analyst) não tem a permissão budget:approve."
+    },
+    {
+      "name": "submeter (gestor)",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets/1/submit",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 43,
+      "summary": "id,case_id,name,base_version,status,result_run_job"
+    },
+    {
+      "name": "editar após submit é bloqueado",
+      "method": "PATCH",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets/1",
+      "status": 409,
+      "expected": 409,
+      "ok": true,
+      "ms": 4,
+      "summary": "Transição inválida: 'edit' não é permitida a partir de 'submitted'."
+    },
+    {
+      "name": "aprovar (controller)",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets/1/approve",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 44,
+      "summary": "id,case_id,name,base_version,status,result_run_job"
+    },
+    {
+      "name": "travar (controller)",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets/1/lock",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 39,
+      "summary": "id,case_id,name,base_version,status,result_run_job"
+    },
+    {
+      "name": "travado não volta a draft",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets/1/submit",
+      "status": 409,
+      "expected": 409,
+      "ok": true,
+      "ms": 8,
+      "summary": "Transição inválida: 'submit' não é permitida a partir de 'locked'."
+    },
+    {
+      "name": "detalhe + trilha",
+      "method": "GET",
+      "path": "/api/fpa/v1/lab_omni_brl/budgets/1",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 18,
+      "summary": "id,case_id,name,base_version,status,result_run_job"
+    },
+    {
+      "name": "lista de fechamentos",
+      "method": "GET",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 22,
+      "summary": "run_id,periods,proposals"
+    },
+    {
+      "name": "validar 2026-08 (bloqueia)",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/validate",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 6603,
+      "summary": "period,status,check"
+    },
+    {
+      "name": "fechar período bloqueado",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/close",
+      "status": 409,
+      "expected": 409,
+      "ok": true,
+      "ms": 8,
+      "summary": "Só é possível fechar um período reconciliado (atual: validating)."
+    },
+    {
+      "name": "propor ajuste (estorno da duplicidade)",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments",
+      "status": 201,
+      "expected": 201,
+      "ok": true,
+      "ms": 80,
+      "summary": "ids"
+    },
+    {
+      "name": "ajuste desbalanceado rejeitado",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "ms": 12,
+      "summary": "Ajuste desbalanceado: débito 10 ≠ crédito 0."
+    },
+    {
+      "name": "analista não aprova ajuste",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments/1/approve",
+      "status": 403,
+      "expected": 403,
+      "ok": true,
+      "ms": 13,
+      "summary": "Seu papel (fpa_analyst) não tem a permissão close:approve."
+    },
+    {
+      "name": "aprovar ajuste 1",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments/1/approve",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 36,
+      "summary": "id,status"
+    },
+    {
+      "name": "aprovar ajuste 2",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments/2/approve",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 32,
+      "summary": "id,status"
+    },
+    {
+      "name": "aprovar ajuste 3",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments/3/approve",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 23,
+      "summary": "id,status"
+    },
+    {
+      "name": "aprovar ajuste 4",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments/4/approve",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 37,
+      "summary": "id,status"
+    },
+    {
+      "name": "aprovar ajuste 5",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments/5/approve",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 23,
+      "summary": "id,status"
+    },
+    {
+      "name": "revalidar 2026-08 com ajuste",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/validate",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 5650,
+      "summary": "period,status,check"
+    },
+    {
+      "name": "analista não fecha",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/close",
+      "status": 403,
+      "expected": 403,
+      "ok": true,
+      "ms": 5,
+      "summary": "Seu papel (fpa_analyst) não tem a permissão close:approve."
+    },
+    {
+      "name": "fechar (controller)",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/close",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 24,
+      "summary": "period,status"
+    },
+    {
+      "name": "ajuste em período fechado",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/adjustments",
+      "status": 409,
+      "expected": 409,
+      "ok": true,
+      "ms": 12,
+      "summary": "Período fechado: reabra antes de ajustar."
+    },
+    {
+      "name": "reabrir sem motivo",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/reopen",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "ms": 16,
+      "summary": "Reabertura exige motivo (mín. 10 caracteres)."
+    },
+    {
+      "name": "reabrir com motivo",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08/reopen",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 37,
+      "summary": "period,status"
+    },
+    {
+      "name": "detalhe do fechamento + trilha",
+      "method": "GET",
+      "path": "/api/fpa/v1/lab_omni_brl/close-runs/2026-08",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 19,
+      "summary": "period,status,last_check,engine_checks,adjustments,events"
+    },
+    {
+      "name": "criar ação",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/actions",
+      "status": 201,
+      "expected": 201,
+      "ok": true,
+      "ms": 27,
+      "summary": "id,case_id,kpi,period,title,hypothesis"
+    },
+    {
+      "name": "concluir sem evidência",
+      "method": "PATCH",
+      "path": "/api/fpa/v1/lab_omni_brl/actions/1",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 33,
+      "summary": "id,case_id,kpi,period,title,hypothesis"
+    },
+    {
+      "name": "concluir sem evidência (bloqueia)",
+      "method": "PATCH",
+      "path": "/api/fpa/v1/lab_omni_brl/actions/1",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "ms": 11,
+      "summary": "Concluir uma ação exige evidência registrada."
+    },
+    {
+      "name": "concluir com evidência",
+      "method": "PATCH",
+      "path": "/api/fpa/v1/lab_omni_brl/actions/1",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 39,
+      "summary": "id,case_id,kpi,period,title,hypothesis"
+    },
+    {
+      "name": "comentar",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/actions/1/comments",
+      "status": 201,
+      "expected": 201,
+      "ok": true,
+      "ms": 15,
+      "summary": "ok"
+    },
+    {
+      "name": "viewer não comenta",
+      "method": "POST",
+      "path": "/api/fpa/v1/lab_omni_brl/actions/1/comments",
+      "status": 403,
+      "expected": 403,
+      "ok": true,
+      "ms": 4,
+      "summary": "Seu papel (viewer) não tem a permissão comment."
+    },
+    {
+      "name": "exportações (manifesto)",
+      "method": "GET",
+      "path": "/api/fpa/v1/exports",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 28,
+      "summary": "run_id,generated_at,files"
+    },
+    {
+      "name": "download fora do manifesto",
+      "method": "GET",
+      "path": "/api/fpa/v1/exports/file?path=../../.env",
+      "status": 404,
+      "expected": 404,
+      "ok": true,
+      "ms": 15,
+      "summary": "Arquivo não listado no manifesto."
+    }
+  ]
+}

@@ -17,7 +17,10 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      router.push("/dashboard");
+      // ?next=/fpa vem do módulo FP&A; personas fictícias do FP&A também vão direto para lá
+      const next = new URLSearchParams(window.location.search).get("next");
+      const persona = /^(analista|gestor|controller|viewer)@retentiq\.dev$/.test(email);
+      router.push(next === "/fpa" || persona ? "/fpa" : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro desconhecido");
     } finally {

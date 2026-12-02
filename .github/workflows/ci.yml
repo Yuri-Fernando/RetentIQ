@@ -22,8 +22,14 @@ jobs:
           sqlfluff lint data-platform/warehouse/schema_postgres.sql data-platform/warehouse/dml_examples.sql \
             data-platform/warehouse/migrations data-platform/warehouse/security data-platform/warehouse/performance
           sqlfluff lint --dialect sqlite data-platform/warehouse/schema_sqlite.sql
-      - name: Testes Python (experimentação, revenue, ETL fixture, qualidade, dicionário, engenharia reversa, privacidade)
+      - name: Testes Python (experimentação, revenue, ETL fixture, qualidade, dicionário, engenharia reversa, privacidade, FP&A)
+        # tests/fpa roda offline: laboratório sintético + fixture Olist rotulada; testes de dado real fazem SKIP sem os arquivos
         run: python -m pytest experimentation/tests data-platform/tests -q
+      - name: FP&A — build offline (laboratório small + fixture Olist) e exportações
+        run: |
+          python data-platform/fpa/cli.py build --case lab --profile small --db "$RUNNER_TEMP/fpa.db"
+          python data-platform/fpa/cli.py build --case olist --fixture --db "$RUNNER_TEMP/fpa.db"
+          python data-platform/fpa/cli.py export --db "$RUNNER_TEMP/fpa.db" --out "$RUNNER_TEMP/fpa_exports"
       # Antes da v2.2.0 este job PULAVA os checks quando retentiq.db não existia.
       # Agora o warehouse é construído com a fixture sintética determinística
       # (sem dado real) e os checks rodam de verdade, com limiar de volume

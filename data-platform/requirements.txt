@@ -8,6 +8,11 @@ openpyxl>=3.1
 scipy>=1.11
 # governança de dados (metadados do dicionário/regras em YAML)
 PyYAML>=6.0
+# Retail FP&A (v2.3.0): workbook Excel com fórmulas, pacote executivo PPTX, downloads de fontes públicas
+xlsxwriter>=3.1
+python-pptx>=1.0
+requests>=2.32
+# (opcional, só para `fpa fetch --source olist`: CLI oficial do Kaggle — `pip install kaggle`)
 
 # Dev/test (experimentation/, data-platform/revenue/, data-platform/governance/)
 pytest>=8.0

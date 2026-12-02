@@ -19,6 +19,10 @@ data-platform/warehouse/*.csv
 data-platform/warehouse/*.json
 data-platform/warehouse/*.joblib
 data-platform/warehouse/_*_run_log.txt
+# FP&A (v2.3.0): exportações geradas (xlsx/pptx/csv/parquet) — recriáveis via `fpa/cli.py export`
+data-platform/warehouse/fpa_exports/
+apps/web/tsconfig.tsbuildinfo
+test-results-fpa/
 data-platform/datasets/raw/_download_log.txt
 extracted/*
 !extracted/.gitkeep
@@ -42,13 +46,13 @@ playwright-report/
 Thumbs.db
 .vscode/
 
-# Material de origem e artefatos de brainstorm/ideação — não fazem parte do
-# produto entregue, só do processo de escolha do projeto. Não versionar.
+# Material de trabalho local (não faz parte do produto). Não versionar.
 materiais/
 extracted/
 notebooks/
 rascunho.md
 docs/MENTORIA.md
-# briefings/planos de melhoria recebidos (material de origem, não produto)
 Plano_*.txt
+RetentIQ_*.txt
 dbml-error.log
+.claude/
