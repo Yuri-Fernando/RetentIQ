@@ -9,7 +9,7 @@
 ![PVM](https://img.shields.io/badge/PVM-fecha%20ao%20centavo-2a78d6)
 ![qualidade](https://img.shields.io/badge/regras%20de%20qualidade-30-0a8a0a)
 ![p95](https://img.shields.io/badge/p95%20snapshots-%E2%89%A4180%20ms-c8742a)
-![versão](https://img.shields.io/badge/vers%C3%A3o-v2.3.0-4a5563) ![licença](https://img.shields.io/badge/licen%C3%A7a-n%C3%A3o%20definida-4a5563)
+![versão](https://img.shields.io/badge/vers%C3%A3o-v2.3.0-4a5563) ![license](https://img.shields.io/badge/license-MIT-4a5563)
 
 ## Status
 
@@ -805,6 +805,4 @@ Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 ## Licença
 
-Sem arquivo `LICENSE` nesta revisão: o código está publicado no GitHub sem licença formal
-declarada. Uma licença explícita (ex.: MIT) deve ser adicionada antes de qualquer uso por
-terceiros.
+MIT — ver [LICENSE](LICENSE).
