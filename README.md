@@ -48,9 +48,21 @@ Falta o deploy num provedor de nuvem.
 O RetentIQ é uma plataforma full-stack de inteligência de receita para varejo e e-commerce.
 Ela cobre o caminho completo:
 
-```text
-ingestão de dados públicos → Data Warehouse dimensional → modelos de ML e motor financeiro
-→ API (REST, GraphQL, WebSocket e jobs) → dashboard web → observabilidade → testes automatizados
+```mermaid
+flowchart LR
+    n0["Ingestão de<br/>dados públicos"]
+    n1["Data Warehouse<br/>dimensional"]
+    n2["Modelos de ML e<br/>motor financeiro"]
+    n3["API<br/>REST · GraphQL · WebSocket · jobs"]
+    n4["Dashboard web"]
+    n5["Observabilidade"]
+    n6["Testes automatizados"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 --> n5
+    n5 --> n6
 ```
 
 O produto responde a dois conjuntos de perguntas:
@@ -275,15 +287,22 @@ flowchart LR
 
 Fluxo ponta a ponta de fechamento (executado no E2E):
 
-```text
-Analista valida ago/2026 do laboratório
-      ↓  C02/C03 falham: receita do GL ≠ subledger (lançamento duplicado injetado)
-Motor detecta lançamentos idênticos e propõe o estorno balanceado
-      ↓
-Analista propõe o ajuste → controller aprova (autor ≠ aprovador)
-      ↓
-Revalidação com o ajuste → reconciled → controller fecha → trilha append-only
+```mermaid
+flowchart TB
+    n0["Analista valida ago/2026<br/>do laboratório"]
+    n1["Motor detecta lançamentos idênticos<br/>e propõe o estorno balanceado"]
+    n2["Analista propõe o ajuste"]
+    n3["Controller aprova"]
+    n4["Revalidação com o ajuste<br/>reconciled"]
+    n5["Controller fecha<br/>trilha append-only"]
+    n0 -->|"C02/C03 falham"| n1
+    n1 --> n2
+    n2 -->|"autor ≠ aprovador"| n3
+    n3 --> n4
+    n4 --> n5
 ```
+
+C02/C03 falham porque a receita do GL ≠ subledger (lançamento duplicado injetado).
 
 ---
 
@@ -380,8 +399,23 @@ erDiagram
 
 ## 🧪 Desenvolvimento Experimental
 
-```text
-baseline (100 passed) → ADR → ingestão real → motor + golden tests → API + RBAC → web → E2E → regressão (208 passed)
+```mermaid
+flowchart LR
+    n0["Baseline<br/>100 passed"]
+    n1["ADR"]
+    n2["Ingestão real"]
+    n3["Motor +<br/>golden tests"]
+    n4["API + RBAC"]
+    n5["Web"]
+    n6["E2E"]
+    n7["Regressão<br/>208 passed"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 --> n5
+    n5 --> n6
+    n6 --> n7
 ```
 
 **Achados reais (não plantados):**
@@ -543,19 +577,29 @@ Screenshots reais capturadas pelo E2E Playwright em 2026-12-02 (`docs/fpa/eviden
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-Hoje: aplicação completa validada localmente (v2.3.0), nunca implantada em nuvem pública
-      ↓
-Recalcular o workbook no Excel e conferir a CVM com o site de RI
-      ↓
-Fontes opcionais: M5 (Walmart, diário) e séries macro (IPCA/Selic, PMC) com data de disponibilidade
-      ↓
-Intervalos de forecast calibrados (conformal) e benchmark do perfil large (~0,9 mi linhas)
-      ↓
-Deploy (provedor a escolher) + PostgreSQL real + provedor de e-mail real
-      ↓
-experimentation/ e revenue/ conectados ao dashboard
+```mermaid
+flowchart TB
+    n0["Hoje: v2.3.0 local"]
+    n1["Workbook e CVM"]
+    n2["Fontes opcionais"]
+    n3["Forecast calibrado"]
+    n4["Deploy"]
+    n5["experimentation/ e revenue/"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 --> n5
 ```
+
+| Etapa | Detalhe |
+|---|---|
+| Hoje | Aplicação completa validada localmente (v2.3.0), nunca implantada em nuvem pública |
+| Workbook e CVM | Recalcular o workbook no Excel e conferir a CVM com o site de RI |
+| Fontes opcionais | M5 (Walmart, diário) e séries macro (IPCA/Selic, PMC) com data de disponibilidade |
+| Forecast calibrado | Intervalos de forecast calibrados (conformal) e benchmark do perfil large (~0,9 mi linhas) |
+| Deploy | Deploy (provedor a escolher) + PostgreSQL real + provedor de e-mail real |
+| Módulos novos | `experimentation/` e `revenue/` conectados ao dashboard |
 
 ---
 
