@@ -499,19 +499,19 @@ requisições por endpoint, todas 200. Não é SLO de produção.
 Screenshots reais capturadas pelo E2E Playwright em 2026-12-02 (`docs/fpa/evidence/screenshots/`):
 
 <p align="center">
-  <a href="docs/fpa/evidence/screenshots/01-overview-lab.png"><img src="docs/fpa/evidence/screenshots/01-overview-lab.png" width="860" alt="Overview executivo do laboratório"></a><br>
+  <a href="docs/fpa/evidence/screenshots/01-overview-lab.png"><img src="docs/fpa/evidence/screenshots/01-overview-lab.png" width="100%" alt="Overview executivo do laboratório"></a><br>
   <sub>Overview: KPIs YTD × budget, actual × budget × forecast, alertas como hipóteses, status de fechamento — selo SINTÉTICO no topo</sub>
 </p>
 
 <p align="center">
-  <a href="docs/fpa/evidence/screenshots/05-variance.png"><img src="docs/fpa/evidence/screenshots/05-variance.png" width="420" alt="Variance e PVM"></a>
-  <a href="docs/fpa/evidence/screenshots/16-fechamento-fechado.png"><img src="docs/fpa/evidence/screenshots/16-fechamento-fechado.png" width="420" alt="Fechamento"></a><br>
+  <a href="docs/fpa/evidence/screenshots/05-variance.png"><img src="docs/fpa/evidence/screenshots/05-variance.png" width="49%" alt="Variance e PVM"></a>
+  <a href="docs/fpa/evidence/screenshots/16-fechamento-fechado.png"><img src="docs/fpa/evidence/screenshots/16-fechamento-fechado.png" width="49%" alt="Fechamento"></a><br>
   <sub>Pontes PVM e de lucro bruto (efeito de custo unitário) · fechamento de ago/2026 após o ajuste aprovado, com trilha de auditoria</sub>
 </p>
 
 <p align="center">
-  <a href="docs/fpa/evidence/screenshots/10-benchmark.png"><img src="docs/fpa/evidence/screenshots/10-benchmark.png" width="420" alt="Benchmark CVM"></a>
-  <a href="docs/fpa/evidence/screenshots/17-overview-olist.png"><img src="docs/fpa/evidence/screenshots/17-overview-olist.png" width="420" alt="Olist"></a><br>
+  <a href="docs/fpa/evidence/screenshots/10-benchmark.png"><img src="docs/fpa/evidence/screenshots/10-benchmark.png" width="49%" alt="Benchmark CVM"></a>
+  <a href="docs/fpa/evidence/screenshots/17-overview-olist.png"><img src="docs/fpa/evidence/screenshots/17-overview-olist.png" width="49%" alt="Olist"></a><br>
   <sub>Benchmark CVM (dados públicos) · Olist real: GMV, pedidos, lead time e meses incompletos marcados</sub>
 </p>
 
