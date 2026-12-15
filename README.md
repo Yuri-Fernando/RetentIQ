@@ -162,41 +162,27 @@ decisões está em [`docs/HISTORICO.md`](docs/HISTORICO.md).
 
 ### Sistema
 
-```text
-                    FONTES PÚBLICAS E LABORATÓRIO
-  UCI Online Retail II (GBP)   Olist/Kaggle (BRL)   CVM DFP/ITR (BRL)   Gerador sintético (BRL)
-              │                       │                     │                     │
-              ▼                       ▼                     ▼                     ▼
-   ETL legado (pandas)         fetch seguro: allowlist de hosts · SHA-256 · escrita atômica ·
-   DW estrela + 30 regras      ZIP sem path traversal · manifest por fonte · validação de schema
-              │                                    │
-              │                                    ▼
-              │                   gates de qualidade (críticos bloqueiam publicação)
-              │                                    │
-              ├──────────────► retentiq.db         ▼
-              │                (read-only p/ FP&A) fpa.db — case_id em toda tabela, CHECK, triggers
-              │                                    │
-   ┌──────────┼──────────┐                         ▼
-   ▼          ▼          ▼              MOTOR FINANCEIRO ÚNICO (Python, data-platform/fpa)
- Churn    Demanda   Recomendação     DRE · PVM · budget · forecast · rentabilidade · viabilidade · fechamento
- (RF/RFM) (Holt-W.) (coocorrência)                 │
-   └──────────┬──────────┘                         ▼
-              │                    snapshots imutáveis (run_id · dataset_hash · policy_version)
-              ▼                                    │
-   API Node.js/TypeScript (Express) ◄──────────────┘
-   REST · GraphQL · WebSocket · BullMQ/Redis · /metrics · /api/fpa/v1 (JWT + RBAC + workflow)
-              │                 └── jobs Python via execFile sem shell (what-if, campanha,
-              │                     importação .xlsx, rechecagem de fechamento)
-      ┌───────┴────────┐
-      ▼                ▼
- Web Next.js        platform/ (event-driven + CQRS)
- Dashboard · Kanban bus Kafka/RabbitMQ · read models
- · 12 páginas /fpa
-      │
- Excel · Power BI (CSV/Parquet + DAX + M) · PPTX · HTML  ← mesmo run_id
-
- (bibliotecas Python standalone: experimentation/ · data-platform/revenue/)
+```mermaid
+flowchart TB
+    subgraph SRC["Fontes públicas e laboratório"]
+        direction LR
+        UCI["UCI Online Retail II<br/>GBP"] ~~~ OL["Olist / Kaggle<br/>BRL"] ~~~ CVM["CVM DFP/ITR<br/>BRL"] ~~~ SYN["Gerador sintético<br/>BRL"]
+    end
+    UCI --> ETL["ETL legado (pandas)<br/>DW estrela + 30 regras"] --> RDB[("retentiq.db")]
+    OL & CVM & SYN --> FETCH["Fetch seguro<br/>allowlist · SHA-256 · manifest · schema"]
+    FETCH --> QG{"Gates de qualidade<br/>críticos bloqueiam"} --> FDB[("fpa.db<br/>case_id · CHECK · triggers")]
+    RDB -.->|read-only| FDB
+    RDB --> ML["Churn RF/RFM · Demanda Holt-Winters<br/>Recomendação por coocorrência"]
+    FDB --> ENG["Motor financeiro único (Python)<br/>DRE · PVM · budget · forecast · fechamento"]
+    ENG --> SNAP[("Snapshots imutáveis<br/>run_id · dataset_hash")]
+    ML & SNAP --> API["API Node.js/TypeScript<br/>REST · GraphQL · WebSocket · BullMQ<br/>/api/fpa/v1 com JWT + RBAC"]
+    API -->|execFile sem shell| ENG
+    API --> WEB["Web Next.js<br/>dashboard · kanban · 12 páginas /fpa"]
+    API --> PLAT["platform/<br/>Kafka/RabbitMQ + CQRS"]
+    WEB --> OUT["Excel · Power BI · PPTX · HTML<br/>mesmo run_id"]
 ```
+
+> Bibliotecas Python independentes: `experimentation/` e `data-platform/revenue/`.
 
 ### Bounded context de FP&A
 
@@ -718,29 +704,27 @@ Runbook completo do FP&A: [`docs/fpa/RUNBOOK.md`](docs/fpa/RUNBOOK.md).
 ## 📁 Estrutura do repositório
 
 ```text
-data-platform/
-  ingestion/  quality/  governance/  warehouse/  ml/  revenue/    pipeline original (UCI)
-  fpa/                       Retail FP&A — motor financeiro único
-    money.py provenance.py   centavos/N-A; origens e guarda de segregação de casos
-    pnl.py variance.py       DRE e templates; desvios, PVM exato, bridge de margem
-    planning.py forecast.py  drivers/budget/what-if/rolling; backtest e campeão
-    profitability.py viability.py closing.py
-    sources/                 fetch seguro, uci, olist, cvm, synthetic_retail
-    sql/schema_fpa.sql       warehouse FP&A (CHECK, triggers de imutabilidade)
-    pipeline.py pipeline_real.py warehouse.py jobs.py reporting.py cli.py
-  tests/                     testes do legado + tests/fpa (108)
-experimentation/             A/B, power, CUPED, mSPRT, Bayes, uplift (30 testes)
-apps/
-  api/src/fpa/               RBAC, workflow (puro), acesso a snapshots, estado, executor de jobs
-  api/src/routes/fpa.ts      /api/fpa/v1
-  api/scripts/               fpa-smoke.mjs, fpa-latency.mjs
-  web/app/fpa/               12 páginas;  web/components/fpa/  shell e componentes
-platform/                    messaging (Kafka/RabbitMQ) e read-models (CQRS)
-infra/                       docker-compose, Prometheus
-tests/e2e/                   Playwright (legado + fpa/)
-docs/
-  fpa/                       documentação do FP&A + evidence/ (JSONs e screenshots)
-  data-governance/  security/  adr/  HISTORICO.md
+RetentIQ/
+├── data-platform/
+│   ├── ingestion/ · quality/ · governance/   # pipeline original (UCI)
+│   ├── warehouse/ · ml/ · revenue/           # DW estrela, modelos, receita
+│   ├── fpa/                     # Retail FP&A — motor financeiro único
+│   │   ├── money.py · provenance.py          # centavos e segregação de casos
+│   │   ├── pnl.py · variance.py              # DRE, desvios, PVM
+│   │   ├── planning.py · forecast.py         # budget, what-if, backtest
+│   │   ├── profitability.py · viability.py · closing.py
+│   │   ├── sources/             # fetch seguro: UCI, Olist, CVM, sintético
+│   │   ├── sql/schema_fpa.sql   # CHECK e triggers de imutabilidade
+│   │   └── pipeline.py · jobs.py · reporting.py · cli.py
+│   └── tests/                   # legado + tests/fpa (108)
+├── experimentation/             # A/B, power, CUPED, mSPRT, Bayes, uplift (30 testes)
+├── apps/
+│   ├── api/                     # Express: /api/fpa/v1, RBAC, workflow, jobs
+│   └── web/                     # Next.js: 12 páginas /fpa + componentes
+├── platform/                    # Kafka/RabbitMQ e read models (CQRS)
+├── infra/                       # docker-compose, Prometheus
+├── tests/e2e/                   # Playwright (legado + fpa)
+└── docs/                        # fpa/, data-governance/, security/, adr/
 ```
 
 Não versionados (`.gitignore`): datasets brutos (`data-platform/datasets/raw/`, incluindo
