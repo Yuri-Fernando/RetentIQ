@@ -163,23 +163,14 @@ decisões está em [`docs/HISTORICO.md`](docs/HISTORICO.md).
 ### Sistema
 
 ```mermaid
-flowchart TB
-    subgraph SRC["Fontes públicas e laboratório"]
-        direction LR
-        UCI["UCI Online Retail II<br/>GBP"] ~~~ OL["Olist / Kaggle<br/>BRL"] ~~~ CVM["CVM DFP/ITR<br/>BRL"] ~~~ SYN["Gerador sintético<br/>BRL"]
-    end
-    UCI --> ETL["ETL legado (pandas)<br/>DW estrela + 30 regras"] --> RDB[("retentiq.db")]
-    OL & CVM & SYN --> FETCH["Fetch seguro<br/>allowlist · SHA-256 · manifest · schema"]
-    FETCH --> QG{"Gates de qualidade<br/>críticos bloqueiam"} --> FDB[("fpa.db<br/>case_id · CHECK · triggers")]
-    RDB -.->|read-only| FDB
-    RDB --> ML["Churn RF/RFM · Demanda Holt-Winters<br/>Recomendação por coocorrência"]
-    FDB --> ENG["Motor financeiro único (Python)<br/>DRE · PVM · budget · forecast · fechamento"]
-    ENG --> SNAP[("Snapshots imutáveis<br/>run_id · dataset_hash")]
-    ML & SNAP --> API["API Node.js/TypeScript<br/>REST · GraphQL · WebSocket · BullMQ<br/>/api/fpa/v1 com JWT + RBAC"]
-    API -->|execFile sem shell| ENG
-    API --> WEB["Web Next.js<br/>dashboard · kanban · 12 páginas /fpa"]
-    API --> PLAT["platform/<br/>Kafka/RabbitMQ + CQRS"]
-    WEB --> OUT["Excel · Power BI · PPTX · HTML<br/>mesmo run_id"]
+flowchart LR
+    SRC["Fontes<br/>UCI · Olist · CVM · sintético"] --> ING["ETL + fetch seguro<br/>gates de qualidade"]
+    ING --> DB[("retentiq.db<br/>fpa.db")]
+    DB --> ML["ML<br/>churn · demanda · recomendação"]
+    DB --> ENG["Motor financeiro<br/>DRE · PVM · forecast"]
+    ML & ENG --> API["API Node.js<br/>REST · GraphQL · JWT"]
+    API --> WEB["Web Next.js<br/>dashboard · /fpa"]
+    WEB --> OUT["Excel · Power BI<br/>PPTX · HTML"]
 ```
 
 > Bibliotecas Python independentes: `experimentation/` e `data-platform/revenue/`.
