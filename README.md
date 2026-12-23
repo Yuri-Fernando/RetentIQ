@@ -49,20 +49,18 @@ O RetentIQ é uma plataforma full-stack de inteligência de receita para varejo 
 Ela cobre o caminho completo:
 
 ```mermaid
-flowchart LR
-    n0["Ingestão de<br/>dados públicos"]
-    n1["Data Warehouse<br/>dimensional"]
-    n2["Modelos de ML e<br/>motor financeiro"]
-    n3["API<br/>REST · GraphQL · WebSocket · jobs"]
-    n4["Dashboard web"]
-    n5["Observabilidade"]
-    n6["Testes automatizados"]
-    n0 --> n1
-    n1 --> n2
-    n2 --> n3
-    n3 --> n4
-    n4 --> n5
-    n5 --> n6
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        n0["Ingestão de<br/>dados públicos"] --> n1["Data Warehouse<br/>dimensional"] --> n2["Modelos de ML e<br/>motor financeiro"] --> n3["API<br/>REST · GraphQL · WebSocket · jobs"]
+    end
+    subgraph R2[" "]
+        direction LR
+        n4["Dashboard web"] --> n5["Observabilidade"] --> n6["Testes automatizados"]
+    end
+    R1 --> R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 O produto responde a dois conjuntos de perguntas:
@@ -163,14 +161,18 @@ decisões está em [`docs/HISTORICO.md`](docs/HISTORICO.md).
 ### Sistema
 
 ```mermaid
-flowchart LR
-    SRC["Fontes<br/>UCI · Olist · CVM · sintético"] --> ING["ETL + fetch seguro<br/>gates de qualidade"]
-    ING --> DB[("retentiq.db<br/>fpa.db")]
-    DB --> ML["ML<br/>churn · demanda · recomendação"]
-    DB --> ENG["Motor financeiro<br/>DRE · PVM · forecast"]
-    ML & ENG --> API["API Node.js<br/>REST · GraphQL · JWT"]
-    API --> WEB["Web Next.js<br/>dashboard · /fpa"]
-    WEB --> OUT["Excel · Power BI<br/>PPTX · HTML"]
+flowchart TB
+    subgraph R1["Dados e motores"]
+        direction LR
+        SRC["Fontes<br/>UCI · Olist · CVM · sintético"] --> ING["ETL + fetch seguro<br/>gates de qualidade"] --> DB[("retentiq.db<br/>fpa.db")]
+        DB --> ML["ML<br/>churn · demanda<br/>recomendação"]
+        DB --> ENG["Motor financeiro<br/>DRE · PVM · forecast"]
+    end
+    subgraph R2["Entrega"]
+        direction LR
+        API["API Node.js<br/>REST · GraphQL · JWT"] --> WEB["Web Next.js<br/>dashboard · /fpa"] --> OUT["Excel · Power BI<br/>PPTX · HTML"]
+    end
+    R1 --> R2
 ```
 
 > Bibliotecas Python independentes: `experimentation/` e `data-platform/revenue/`.
@@ -190,11 +192,11 @@ flowchart TB
   subgraph S["Snapshots e consumo"]
     direction LR
     SNAP[("snapshots<br/>imutáveis")] --> API["/api/fpa/v1 · RBAC"] --> WEB["Next.js /fpa"]
+    API -.-> JB(["jobs → motor FP&A<br/>execFile + JSON por stdin"])
     SNAP --> REP["Excel · BI · PPTX · HTML"]
     API <--> ST[("fpa_state.db<br/>workflow + auditoria")]
   end
   F --> M --> S
-  S -->|"jobs: execFile + JSON por stdin"| M
 ```
 
 ### Módulos
@@ -268,8 +270,18 @@ flowchart TB
 Fluxo ponta a ponta de fechamento (executado no E2E):
 
 ```mermaid
-flowchart LR
-    n0["Analista valida ago/2026<br/>do laboratório"] -->|"C02/C03 falham"| n1["Motor detecta lançamentos idênticos<br/>e propõe o estorno balanceado"] --> n2["Analista propõe o ajuste"] -->|"autor ≠ aprovador"| n3["Controller aprova"] --> n4["Revalidação com o ajuste<br/>reconciled"] --> n5["Controller fecha<br/>trilha append-only"]
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        n0["Analista valida ago/2026<br/>do laboratório"] -->|"C02/C03 falham"| n1["Motor detecta lançamentos idênticos<br/>e propõe o estorno balanceado"] --> n2["Analista propõe o ajuste"]
+    end
+    subgraph R2[" "]
+        direction LR
+        n3["Controller aprova"] --> n4["Revalidação com o ajuste<br/>reconciled"] --> n5["Controller fecha<br/>trilha append-only"]
+    end
+    R1 -->|"autor ≠ aprovador"| R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 C02/C03 falham porque a receita do GL ≠ subledger (lançamento duplicado injetado).
@@ -370,22 +382,18 @@ erDiagram
 ## 🧪 Desenvolvimento Experimental
 
 ```mermaid
-flowchart LR
-    n0["Baseline<br/>100 passed"]
-    n1["ADR"]
-    n2["Ingestão real"]
-    n3["Motor +<br/>golden tests"]
-    n4["API + RBAC"]
-    n5["Web"]
-    n6["E2E"]
-    n7["Regressão<br/>208 passed"]
-    n0 --> n1
-    n1 --> n2
-    n2 --> n3
-    n3 --> n4
-    n4 --> n5
-    n5 --> n6
-    n6 --> n7
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        n0["Baseline<br/>100 passed"] --> n1["ADR"] --> n2["Ingestão real"] --> n3["Motor +<br/>golden tests"]
+    end
+    subgraph R2[" "]
+        direction LR
+        n4["API + RBAC"] --> n5["Web"] --> n6["E2E"] --> n7["Regressão<br/>208 passed"]
+    end
+    R1 --> R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 **Achados reais (não plantados):**
@@ -681,24 +689,24 @@ Runbook completo do FP&A: [`docs/fpa/RUNBOOK.md`](docs/fpa/RUNBOOK.md).
 RetentIQ/
 ├── data-platform/
 │   ├── ingestion/ · quality/ · governance/  # pipeline original (UCI)
-│   ├── warehouse/ · ml/ · revenue/  # DW estrela, modelos e receita
-│   ├── fpa/                # Retail FP&A: motor financeiro único
-│   │   ├── money.py · provenance.py  # centavos e segregação de casos
+│   ├── warehouse/ · ml/ · revenue/          # DW estrela, modelos e receita
+│   ├── fpa/                                 # Retail FP&A: motor financeiro único
+│   │   ├── money.py · provenance.py         # centavos e segregação de casos
 │   │   ├── pnl.py · variance.py · planning.py · forecast.py  # DRE, desvios, budget
 │   │   ├── profitability.py · viability.py · closing.py  # margem, viabilidade, fechamento
-│   │   ├── sources/        # fetch seguro: UCI, Olist, CVM e sintético
-│   │   ├── sql/            # schema_fpa.sql: CHECK e triggers de imutabilidade
+│   │   ├── sources/                         # fetch seguro: UCI, Olist, CVM e sintético
+│   │   ├── sql/                             # schema_fpa.sql: CHECK e triggers de imutabilidade
 │   │   └── pipeline.py · jobs.py · reporting.py · cli.py  # execução e relatórios
-│   └── tests/              # testes legados e fpa/ (108)
-├── experimentation/        # A/B, power, CUPED, mSPRT, Bayes, uplift (30 testes)
+│   └── tests/                               # testes legados e fpa/ (108)
+├── experimentation/                         # A/B, power, CUPED, mSPRT, Bayes, uplift (30 testes)
 ├── apps/
-│   ├── api/                # Express: /api/fpa/v1, RBAC, workflow e jobs
-│   └── web/                # Next.js: 12 páginas /fpa e componentes
-├── platform/               # Kafka/RabbitMQ e read models (CQRS)
-├── infra/                  # docker-compose e Prometheus
-├── tests/e2e/              # Playwright (legado e fpa)
-├── docs/                   # fpa/, data-governance/, security/ e adr/
-├── .github/workflows/      # CI
+│   ├── api/                                 # Express: /api/fpa/v1, RBAC, workflow e jobs
+│   └── web/                                 # Next.js: 12 páginas /fpa e componentes
+├── platform/                                # Kafka/RabbitMQ e read models (CQRS)
+├── infra/                                   # docker-compose e Prometheus
+├── tests/e2e/                               # Playwright (legado e fpa)
+├── docs/                                    # fpa/, data-governance/, security/ e adr/
+├── .github/workflows/                       # CI
 └── .sqlfluff · ROADMAP.md · CHANGELOG.md · LICENSE · README.md
 ```
 
