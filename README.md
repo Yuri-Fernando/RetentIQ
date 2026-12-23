@@ -178,20 +178,23 @@ flowchart LR
 ### Bounded context de FP&A
 
 ```mermaid
-flowchart LR
-  subgraph Fontes
-    UCI[(retentiq.db · GBP)]
-    OL[Olist · Kaggle CLI]
-    CVM[CVM DFP/ITR + cadastro]
-    LAB[Gerador sintético]
+flowchart TB
+  subgraph F["Fontes"]
+    direction LR
+    UCI[("retentiq.db · GBP")] ~~~ OL["Olist · Kaggle CLI"] ~~~ CVM["CVM DFP/ITR<br/>+ cadastro"] ~~~ LAB["Gerador sintético"]
   end
-  SRC[sources/* + manifest] --> QG{gates de qualidade}
-  UCI & OL & CVM & LAB --> SRC
-  QG --> WH[(fpa.db)] --> ENG[motor: pnl · variance · planning · forecast · profitability · viability · closing]
-  ENG --> SNAP[(snapshots imutáveis)] --> API[/api/fpa/v1 · RBAC/] --> WEB[Next.js /fpa]
-  API -- execFile + JSON por stdin --> JOBS[jobs] --> ENG
-  API <--> ST[(fpa_state.db · workflow + auditoria append-only)]
-  SNAP --> REP[Excel · BI · PPTX · HTML]
+  subgraph M["Ingestão e motor"]
+    direction LR
+    SRC["sources/* + manifest"] --> QG{"gates de<br/>qualidade"} --> WH[("fpa.db")] --> ENG["Motor FP&A<br/>pnl · variance · planning<br/>forecast · profitability<br/>viability · closing"]
+  end
+  subgraph S["Snapshots e consumo"]
+    direction LR
+    SNAP[("snapshots<br/>imutáveis")] --> API["/api/fpa/v1 · RBAC"] --> WEB["Next.js /fpa"]
+    SNAP --> REP["Excel · BI · PPTX · HTML"]
+    API <--> ST[("fpa_state.db<br/>workflow + auditoria")]
+  end
+  F --> M --> S
+  S -->|"jobs: execFile + JSON por stdin"| M
 ```
 
 ### Módulos
@@ -265,18 +268,8 @@ flowchart LR
 Fluxo ponta a ponta de fechamento (executado no E2E):
 
 ```mermaid
-flowchart TB
-    n0["Analista valida ago/2026<br/>do laboratório"]
-    n1["Motor detecta lançamentos idênticos<br/>e propõe o estorno balanceado"]
-    n2["Analista propõe o ajuste"]
-    n3["Controller aprova"]
-    n4["Revalidação com o ajuste<br/>reconciled"]
-    n5["Controller fecha<br/>trilha append-only"]
-    n0 -->|"C02/C03 falham"| n1
-    n1 --> n2
-    n2 -->|"autor ≠ aprovador"| n3
-    n3 --> n4
-    n4 --> n5
+flowchart LR
+    n0["Analista valida ago/2026<br/>do laboratório"] -->|"C02/C03 falham"| n1["Motor detecta lançamentos idênticos<br/>e propõe o estorno balanceado"] --> n2["Analista propõe o ajuste"] -->|"autor ≠ aprovador"| n3["Controller aprova"] --> n4["Revalidação com o ajuste<br/>reconciled"] --> n5["Controller fecha<br/>trilha append-only"]
 ```
 
 C02/C03 falham porque a receita do GL ≠ subledger (lançamento duplicado injetado).
@@ -555,18 +548,8 @@ Screenshots reais capturadas pelo E2E Playwright em 2026-12-02 (`docs/fpa/eviden
 ## 🔭 Visão de Longo Prazo
 
 ```mermaid
-flowchart TB
-    n0["Hoje: v2.3.0 local"]
-    n1["Workbook e CVM"]
-    n2["Fontes opcionais"]
-    n3["Forecast calibrado"]
-    n4["Deploy"]
-    n5["experimentation/ e revenue/"]
-    n0 --> n1
-    n1 --> n2
-    n2 --> n3
-    n3 --> n4
-    n4 --> n5
+flowchart LR
+    n0["Hoje: v2.3.0 local"] --> n1["Workbook e CVM"] --> n2["Fontes opcionais"] --> n3["Forecast calibrado"] --> n4["Deploy"] --> n5["experimentation/ e revenue/"]
 ```
 
 | Etapa | Detalhe |
@@ -697,31 +680,29 @@ Runbook completo do FP&A: [`docs/fpa/RUNBOOK.md`](docs/fpa/RUNBOOK.md).
 ```text
 RetentIQ/
 ├── data-platform/
-│   ├── ingestion/ · quality/ · governance/   # pipeline original (UCI)
-│   ├── warehouse/ · ml/ · revenue/           # DW estrela, modelos, receita
-│   ├── fpa/                     # Retail FP&A — motor financeiro único
-│   │   ├── money.py · provenance.py          # centavos e segregação de casos
-│   │   ├── pnl.py · variance.py              # DRE, desvios, PVM
-│   │   ├── planning.py · forecast.py         # budget, what-if, backtest
-│   │   ├── profitability.py · viability.py · closing.py
-│   │   ├── sources/             # fetch seguro: UCI, Olist, CVM, sintético
-│   │   ├── sql/schema_fpa.sql   # CHECK e triggers de imutabilidade
-│   │   └── pipeline.py · jobs.py · reporting.py · cli.py
-│   └── tests/                   # legado + tests/fpa (108)
-├── experimentation/             # A/B, power, CUPED, mSPRT, Bayes, uplift (30 testes)
+│   ├── ingestion/ · quality/ · governance/  # pipeline original (UCI)
+│   ├── warehouse/ · ml/ · revenue/  # DW estrela, modelos e receita
+│   ├── fpa/                # Retail FP&A: motor financeiro único
+│   │   ├── money.py · provenance.py  # centavos e segregação de casos
+│   │   ├── pnl.py · variance.py · planning.py · forecast.py  # DRE, desvios, budget
+│   │   ├── profitability.py · viability.py · closing.py  # margem, viabilidade, fechamento
+│   │   ├── sources/        # fetch seguro: UCI, Olist, CVM e sintético
+│   │   ├── sql/            # schema_fpa.sql: CHECK e triggers de imutabilidade
+│   │   └── pipeline.py · jobs.py · reporting.py · cli.py  # execução e relatórios
+│   └── tests/              # testes legados e fpa/ (108)
+├── experimentation/        # A/B, power, CUPED, mSPRT, Bayes, uplift (30 testes)
 ├── apps/
-│   ├── api/                     # Express: /api/fpa/v1, RBAC, workflow, jobs
-│   └── web/                     # Next.js: 12 páginas /fpa + componentes
-├── platform/                    # Kafka/RabbitMQ e read models (CQRS)
-├── infra/                       # docker-compose, Prometheus
-├── tests/e2e/                   # Playwright (legado + fpa)
-└── docs/                        # fpa/, data-governance/, security/, adr/
+│   ├── api/                # Express: /api/fpa/v1, RBAC, workflow e jobs
+│   └── web/                # Next.js: 12 páginas /fpa e componentes
+├── platform/               # Kafka/RabbitMQ e read models (CQRS)
+├── infra/                  # docker-compose e Prometheus
+├── tests/e2e/              # Playwright (legado e fpa)
+├── docs/                   # fpa/, data-governance/, security/ e adr/
+├── .github/workflows/      # CI
+└── .sqlfluff · ROADMAP.md · CHANGELOG.md · LICENSE · README.md
 ```
 
-Não versionados (`.gitignore`): datasets brutos (`data-platform/datasets/raw/`, incluindo
-Olist e CVM, por licença e tamanho), bancos gerados (`*.db`), exportações do FP&A
-(`data-platform/warehouse/fpa_exports/`), segredos (`.env`), `node_modules` e material de
-trabalho local.
+Não versionado (ver [`.gitignore`](.gitignore)): datasets brutos (`data-platform/datasets/raw/`, incluindo Olist e CVM, por licença e tamanho), bancos gerados (`*.db`), exportações do FP&A, segredos (`.env`), `node_modules/` e material de trabalho local.
 
 ---
 
